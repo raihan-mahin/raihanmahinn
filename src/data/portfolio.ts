@@ -106,7 +106,7 @@ const xyz = (name: string) => `/media/xyz-agency/${name}`;
 const reel = (title: string, base: string, height = 1920): CampaignVideo => ({ title, src: xyz(`${base}.mp4`), poster: xyz(`${base}.jpg`), width: 1080, height });
 /** XYZ Agency campaign work by brand (owner-supplied files; separate from Music reels). */
 export const agencyCampaigns: CampaignBrand[] = [
-  { brand: "Lux", videos: [reel("AirDrop", "lux-airdrop"), reel("Airport", "lux-airport"), reel("Truck", "lux-truck"), reel("Crazy", "lux-crazy", 1918)], stills: [{ title: "Puja Special Giveaway", src: xyz("lux-puja-giveaway.jpg"), width: 2048, height: 2048 }] },
+  { brand: "Lux", videos: [reel("AirDrop", "lux-airdrop"), reel("Airport", "lux-airport"), reel("Truck", "lux-truck"), reel("Crazy", "lux-crazy", 1918)], stills: [{ title: "Puja Special Giveaway", src: xyz("lux-puja-giveaway.jpg"), width: 2048, height: 2048 }, { title: "Skin Care Reminder", src: xyz("Final%20v1.jpg"), width: 4675, height: 5842 }] },
   { brand: "Lifebuoy", videos: [reel("Puja", "lifebuoy-puja")] },
 ];
 
