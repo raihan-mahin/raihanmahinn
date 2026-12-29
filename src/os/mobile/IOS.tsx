@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Portrait } from "../Portrait";
 import { useRef, useState, type TouchEvent } from "react";
-import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock } from "lucide-react";
+import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import wallpaper from "@/assets/wallpaper-indigo.jpg";
-import { profile, highlights } from "@/data/portfolio";
+import { profile, highlights, experience } from "@/data/portfolio";
 import { APPS, MOBILE_APPS, type AppId } from "../apps-registry";
 import { useOS } from "../store";
 import { useClock } from "../useClock";
@@ -80,12 +80,15 @@ function IOSLock() {
   );
 }
 
-function Grid({ ids, linkedIn = false }: { ids: AppId[]; linkedIn?: boolean }) {
+type PortfolioApp = "work" | "playbook";
+
+function Grid({ ids, linkedIn = false, onPortfolio }: { ids: AppId[]; linkedIn?: boolean; onPortfolio?: (app: PortfolioApp) => void }) {
   const os = useOS();
   const tileClass = "flex h-auto min-h-[80px] min-w-0 flex-col items-center justify-start gap-1.5 rounded-none p-0 animate-ios-zoom active:scale-90 hover:bg-transparent [&_svg]:size-[56px]";
   const tileLabel = "text-shadow-soft max-w-full truncate text-[12px] font-medium text-chrome-foreground";
   return <div className="grid w-full shrink-0 snap-center grid-cols-4 content-start gap-x-4 gap-y-4 px-6">
     {ids.map(id => <Button variant="ghost" key={id} onClick={() => os.open(id)} className={tileClass}><AppIcon id={id} className="size-[56px] shrink-0" /><span className={tileLabel}>{label(id)}</span></Button>)}
+    {onPortfolio && ([["work", "Work", BriefcaseBusiness, "from-indigo-600 to-sky-500"], ["playbook", "Playbook", BookOpen, "from-amber-500 to-orange-700"]] as const).map(([id, name, Icon, color]) => <Button key={id} variant="ghost" onClick={() => onPortfolio(id)} className={tileClass}><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br text-white shadow-md", color)}><Icon className="!size-7" strokeWidth={1.8} /></span><span className={tileLabel}>{name}</span></Button>)}
     {linkedIn && <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[56px] shrink-0 items-center justify-center"><span className="linkedin-icon translate-x-[4px]">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>}
   </div>;
 }
@@ -94,6 +97,8 @@ function IOSHome() {
   const os = useOS();
   const pagesRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
+  const [portfolioApp, setPortfolioApp] = useState<PortfolioApp | null>(null);
+  const closePortfolio = () => setPortfolioApp(null);
   const goToPage = (index: number) => {
     const el = pagesRef.current;
     if (el) el.scrollTo({ left: index * el.clientWidth });
@@ -110,9 +115,9 @@ function IOSHome() {
               <div className="mt-4 grid grid-cols-3 gap-2"><Button className="h-11 px-0 text-xs" onClick={() => os.open("recruiter")}>Quick View</Button><Button variant="secondary" className="h-11 px-0 text-xs" onClick={() => os.open("preview")}>Resume</Button><Button variant="secondary" className="h-11 px-0 text-xs" asChild><a href={`mailto:${profile.email}`}>Email</a></Button></div>
             </section>
             <section className="mx-5 rounded-[20px] bg-sticky px-4 py-3 text-sticky-foreground"><h2 className="text-[19px] font-bold">Start here 👋</h2><div className="mt-2 flex gap-5">{highlights.map(h => <p key={h.value} className="flex-1 text-[12px] leading-snug"><strong className="mr-1 text-[19px]">{h.value}</strong>{h.label}</p>)}</div><Button className="mt-3 h-11 w-full bg-island text-chrome-foreground hover:bg-island/90" onClick={() => os.open("photos", "cat:Featured")}>See all projects →</Button></section>
-            <Grid ids={PAGE1} />
+            <Grid ids={PAGE1.filter(id => id !== "settings" && id !== "calendar")} onPortfolio={setPortfolioApp} />
           </div>
-          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={[]} linkedIn /></div>
+          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn /></div>
         </div>
         <div className="mb-1 flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
@@ -123,8 +128,52 @@ function IOSHome() {
         </div>
         <HomeIndicator light />
       </div>
+      {portfolioApp && <div className="native-dark fixed inset-0 z-30 flex flex-col overflow-hidden bg-background text-foreground"><div className="absolute inset-x-0 top-0 z-20"><StatusBar light /></div><div className="relative min-h-0 flex-1"><PortfolioWorkspace key={portfolioApp} app={portfolioApp} onBack={closePortfolio} onProjects={() => { closePortfolio(); os.open("photos", "cat:Featured"); }} /></div><div className="absolute inset-x-0 bottom-0 z-20"><HomeIndicator light onTap={closePortfolio} /></div></div>}
     </div>
   );
+}
+
+const plays = [["Understand the audience","Research","Start with the audience's needs, behavior and context before deciding what to communicate.","Pureit: competitor research in Bangladesh helped inform campaign planning."],["Define the value proposition","Strategy","Find the product benefit that is worth choosing and express it as one clear message.","BizMetrics 2026: our team developed a new product concept and a go-to-market plan."],["Make the message memorable","Creative","Connect the brand's promise with a hook that feels relevant to the audience. Choose formats around the idea, not the other way around.","XYZ Agency: shape short-form concepts, visuals and edits around each brand's voice."],["Localize without losing identity","Execution","Adapt language, retail materials and digital touchpoints while keeping the core brand consistent.","Pureit: Sri Lanka rollout materials in Sinhala and Tamil, alongside the brand transition."],["Build the launch system","Execution","Align product messaging, prelaunch assets, online listings and retail materials across the teams doing the work.","Pureit: supported Marina, Wave and Ultima Pro launches; the team developed 300+ assets."],["Listen and refine","Learning","Treat recurring customer questions and feedback as signals to improve communication and execution.","X Integrated Marketing Agency: five client accounts, with a 90% on-time response rate."]];
+
+function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; onBack: () => void; onProjects: () => void }) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [filter, setFilter] = useState("All");
+  const toggle = (id: string) => setExpanded(prev => prev === id ? null : id);
+  const isWork = app === "work";
+  return <IOSPage title={isWork ? "Work" : "Playbook"} backLabel="Home" onBack={onBack}>
+    <div className="mx-4 mb-10 space-y-4">
+      <section className="overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-5 text-white">
+        <p className="text-xs font-medium uppercase tracking-widest text-indigo-200">{isWork ? "Career experience" : "Marketing approach"}</p>
+        <h3 className="mt-2 text-2xl font-bold leading-tight">{isWork ? "From brand strategy to execution." : "Make the right message matter."}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-slate-300">{isWork ? "Explore my roles, contributions and lessons across brand marketing, agencies and education." : "A practical framework for translating audience insight into creative ideas and coordinated campaigns."}</p>
+      </section>
+      {isWork ? <div className="space-y-3">
+        {experience.map(item => <article key={item.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+          <button type="button" aria-expanded={expanded === item.id} onClick={() => toggle(item.id)} className="flex w-full items-center gap-3 p-4 text-left">
+            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/15 font-bold text-primary">{item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
+            <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period} · {item.type}</span></span>
+            <ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === item.id && "rotate-90")} />
+          </button>
+          {expanded === item.id && <div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed motion-safe:animate-fade-up">
+            {item.context && <p className="font-medium text-primary">{item.context}</p>}
+            {item.clients && <div className="flex flex-wrap gap-1.5">{item.clients.map(client => <span key={client} className="rounded-full bg-muted px-2.5 py-1 text-xs">{client}</span>)}</div>}
+            {item.bullets.map((bullet, i) => <p key={i}>{bullet}</p>)}
+          </div>}
+        </article>)}
+      </div> : <>
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Filter marketing strategies">
+          {["All","Research","Strategy","Creative","Execution","Learning"].map(group => <button key={group} type="button" aria-pressed={filter === group} onClick={() => { setFilter(group); setExpanded(null); }} className={cn("shrink-0 rounded-full border px-3 py-2 text-xs font-medium", filter === group ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>{group}</button>)}
+        </div>
+        <div className="space-y-3">
+          {plays.filter(play => filter === "All" || play[1] === filter).map(([title, group, principle, example]) => <article key={title} className="overflow-hidden rounded-2xl border border-border bg-card">
+            <button type="button" aria-expanded={expanded === title} onClick={() => toggle(title)} className="flex w-full items-center gap-3 p-4 text-left"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-400"><BookOpen size={20} /></span><span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group}</span><strong className="mt-1 block text-base leading-tight">{title}</strong></span><ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === title && "rotate-90")} /></button>
+            {expanded === title && <div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed motion-safe:animate-fade-up"><p>{principle}</p><div className="rounded-xl bg-muted p-3"><p className="mb-1 text-xs font-semibold text-muted-foreground">In practice</p><p>{example}</p></div></div>}
+          </article>)}
+        </div>
+      </>}
+      <Button onClick={onProjects} className="h-12 w-full justify-between">Explore selected projects <ArrowRight size={18}/></Button>
+    </div>
+  </IOSPage>;
 }
 
 function IOSApp({ id, payload }: { id: AppId; payload?: string | undefined }) {
