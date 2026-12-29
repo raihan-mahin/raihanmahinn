@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -13,9 +13,45 @@ export function CampaignDestination({ project }: { project: Project }) {
   return <CampaignMedia brands={project.campaigns ?? []} extraBrands={project.brandRow?.names ?? []} intro="We launched XYZ Agency to create AI-generated reels for Lux, Lifebuoy and Dove."/>;
 }
 
+function FastFacts({ project }: { project: Project }) {
+  const section = useRef<HTMLElement>(null);
+  const animate = project.id === "pureit-transition";
+  const [progress, setProgress] = useState(animate ? 0 : 1);
+  useEffect(() => {
+    if (!animate) return;
+    const el = section.current;
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setProgress(1);
+      return;
+    }
+    let frame = 0;
+    let started = false;
+    const observer = new IntersectionObserver(entries => {
+      if (started || !entries.some(entry => entry.isIntersecting)) return;
+      started = true;
+      observer.disconnect();
+      let start: number | undefined;
+      const tick = (now: number) => {
+        start ??= now;
+        const t = Math.min((now - start) / 1400, 1);
+        setProgress(1 - Math.pow(1 - t, 3));
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    }, { threshold: 0.3 });
+    observer.observe(el);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [animate]);
+  const displayValue = (value: string) => {
+    const match = value.match(/^(\d+)(\+?)$/);
+    return animate && match ? Math.round(Number(match[1]) * progress) + match[2] : value;
+  };
+  return <section ref={section} aria-label="Fast Facts"><h3 className="text-sm font-semibold">Fast Facts</h3><dl className="mt-3 grid grid-cols-2 gap-3">{project.metrics?.map(m => <div key={m.label} className="border-b border-border pb-3"><dt className={cn("text-2xl font-bold", animate && "tabular-nums")}>{animate ? <><span className="sr-only">{m.value}</span><span aria-hidden="true">{displayValue(m.value)}</span></> : m.value}</dt><dd className="text-xs text-muted-foreground">{m.label}</dd></div>)}</dl></section>;
+}
+
 export function StoryText({ project }: { project: Project }) {
   return <div className="space-y-4">
-    {project.metrics && <section aria-label="Fast Facts"><h3 className="text-sm font-semibold">Fast Facts</h3><dl className="mt-3 grid grid-cols-2 gap-3">{project.metrics.map(m => <div key={m.label} className="border-b border-border pb-3"><dt className="text-2xl font-bold">{m.value}</dt><dd className="text-xs text-muted-foreground">{m.label}</dd></div>)}</dl></section>}
+    {project.metrics && <FastFacts key={project.id} project={project}/> }
     {project.summary && <section>{project.badge && <h3 className="mb-2 font-semibold">The case</h3>}{project.summary.split("\n\n").map((paragraph, index) => <p key={index} className="text-[15px] leading-relaxed [&+p]:mt-4">{paragraph}</p>)}</section>}
     {project.brandRow && <BrandStrip label={project.brandRow.label} names={project.brandRow.names}/>}
     {project.link && <Button asChild><a href={project.link} target="_blank" rel="noreferrer">{project.linkLabel ?? "View on Behance"}</a></Button>}

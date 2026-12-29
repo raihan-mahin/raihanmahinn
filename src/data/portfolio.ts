@@ -315,7 +315,13 @@ export const qa = [
 ];
 
 /** Single-case collections that open their story directly instead of a redundant one-item grid. */
-export const directCollectionProject: Partial<Record<ProjectCategory, string>> = { "XYZ Agency": "agency" };
+export const directCollectionProject: Partial<Record<ProjectCategory, string>> = {
+  "XYZ Agency": "agency",
+  "Brand Strategy & Transition": "pureit-transition",
+  "X Integrated Marketing Agency": "x-agency",
+  "Legend International School": "legend",
+  "Community & Leadership": "yes",
+};
 
 /** Messages copy is independent of the approved long-form profile/Notes bios. */
 export const messageThreads = [
