@@ -4,7 +4,7 @@ import { useRef, useState, type TouchEvent } from "react";
 import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import wallpaper from "@/assets/wallpaper-indigo.jpg";
-import { profile, highlights, experience } from "@/data/portfolio";
+import { profile, highlights, experience, workProjects } from "@/data/portfolio";
 import { APPS, MOBILE_APPS, type AppId } from "../apps-registry";
 import { useOS } from "../store";
 import { useClock } from "../useClock";
@@ -82,14 +82,15 @@ function IOSLock() {
 
 type PortfolioApp = "work" | "playbook";
 
-function Grid({ ids, linkedIn = false, onPortfolio }: { ids: AppId[]; linkedIn?: boolean; onPortfolio?: (app: PortfolioApp) => void }) {
+function Grid({ ids, linkedIn = false, behance = false, onPortfolio }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; onPortfolio?: (app: PortfolioApp) => void }) {
   const os = useOS();
   const tileClass = "flex h-auto min-h-[80px] min-w-0 flex-col items-center justify-start gap-1.5 rounded-none p-0 animate-ios-zoom active:scale-90 hover:bg-transparent [&_svg]:size-[56px]";
   const tileLabel = "text-shadow-soft max-w-full truncate text-[12px] font-medium text-chrome-foreground";
   return <div className="grid w-full shrink-0 snap-center grid-cols-4 content-start gap-x-4 gap-y-4 px-6">
     {ids.map(id => <Button variant="ghost" key={id} onClick={() => os.open(id)} className={tileClass}><AppIcon id={id} className="size-[56px] shrink-0" /><span className={tileLabel}>{label(id)}</span></Button>)}
-    {onPortfolio && ([["work", "Work", BriefcaseBusiness, "from-indigo-600 to-sky-500"], ["playbook", "Playbook", BookOpen, "from-amber-500 to-orange-700"]] as const).map(([id, name, Icon, color]) => <Button key={id} variant="ghost" onClick={() => onPortfolio(id)} className={tileClass}><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br text-white shadow-md", color)}><Icon className="!size-7" strokeWidth={1.8} /></span><span className={tileLabel}>{name}</span></Button>)}
+    {onPortfolio && ([["playbook", "Playbook", BookOpen, "from-amber-500 to-orange-700"]] as const).map(([id, name, Icon, color]) => <Button key={id} variant="ghost" onClick={() => onPortfolio(id)} className={tileClass}><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br text-white shadow-md", color)}><Icon className="!size-7" strokeWidth={1.8} /></span><span className={tileLabel}>{name}</span></Button>)}
     {linkedIn && <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[56px] shrink-0 items-center justify-center"><span className="linkedin-icon translate-x-[4px]">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>}
+    {behance && <Button variant="ghost" asChild className={tileClass}><a aria-label="Behance" href="https://www.behance.net/raihanmahin" target="_blank" rel="noreferrer"><span className="grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-blue-600 text-[23px] font-bold tracking-tight text-white shadow-md">Bē</span><span className={tileLabel}>Behance</span></a></Button>}
   </div>;
 }
 
@@ -114,10 +115,23 @@ function IOSHome() {
               <div className="flex items-center gap-3"><Portrait className="size-[58px]" /><div className="min-w-0"><h2 className="text-[22px] font-bold">{profile.shortName}</h2><p className="mt-0.5 text-[12px] leading-snug opacity-75">{profile.headline}</p></div></div>
               <div className="mt-4 grid grid-cols-3 gap-2"><Button className="h-11 px-0 text-xs" onClick={() => os.open("recruiter")}>Quick View</Button><Button variant="secondary" className="h-11 px-0 text-xs" onClick={() => os.open("preview")}>Resume</Button><Button variant="secondary" className="h-11 px-0 text-xs" asChild><a href={`mailto:${profile.email}`}>Email</a></Button></div>
             </section>
-            <section className="mx-5 rounded-[20px] bg-sticky px-4 py-3 text-sticky-foreground"><h2 className="text-[19px] font-bold">Start here 👋</h2><div className="mt-2 flex gap-5">{highlights.map(h => <p key={h.value} className="flex-1 text-[12px] leading-snug"><strong className="mr-1 text-[19px]">{h.value}</strong>{h.label}</p>)}</div><Button className="mt-3 h-11 w-full bg-island text-chrome-foreground hover:bg-island/90" onClick={() => os.open("photos", "cat:Featured")}>See all projects →</Button></section>
-            <Grid ids={PAGE1.filter(id => id !== "settings" && id !== "calendar")} onPortfolio={setPortfolioApp} />
+            <section className="mx-5 grid grid-cols-2 items-stretch gap-3" aria-label="Career and project widgets">
+              <button type="button" aria-label="Work — view career experience" onClick={() => setPortfolioApp("work")} className="home-profile flex min-w-0 flex-col rounded-[22px] p-3.5 text-left text-chrome-foreground transition-transform active:scale-[0.97]">
+                <span className="flex items-center justify-between gap-1 text-[15px] font-bold"><span className="flex items-center gap-1.5"><BriefcaseBusiness size={15} />Work</span><ChevronRight size={15} className="shrink-0 opacity-60" /></span>
+                <span className="mt-2.5 flex flex-1 flex-col justify-between gap-2">
+                  {experience.slice(0, 3).map(item => <span key={item.id} className="min-w-0 border-b border-white/10 pb-1.5 last:border-0 last:pb-0"><span className="block text-[12px] font-semibold leading-tight">{item.org}</span><span className="mt-0.5 block truncate text-[10px] leading-tight opacity-70">{item.period}</span></span>)}
+                </span>
+                <span className="mt-2 text-[10px] font-medium opacity-75">View experience →</span>
+              </button>
+              <button type="button" aria-label="Projects — explore portfolio collections" onClick={() => os.open("photos")} className="flex min-w-0 flex-col rounded-[22px] bg-sticky p-3.5 text-left text-sticky-foreground transition-transform active:scale-[0.97]">
+                <span className="flex items-center justify-between gap-1 text-[15px] font-bold">Projects <ChevronRight size={15} className="shrink-0 opacity-60" /></span>
+                <span className="mt-2 flex flex-1 flex-col justify-center gap-1.5"><strong className="block text-[42px] font-bold leading-none tracking-tight">{workProjects.length}</strong><span className="text-[12px] font-semibold leading-tight">Projects &amp; campaigns</span><span className="text-[10px] leading-snug opacity-80">{highlights.map(h => h.value + " " + h.label).join(" · ")}</span></span>
+                <span className="mt-2 text-[10px] font-bold">Explore projects →</span>
+              </button>
+            </section>
+            <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar"), "awards"]} onPortfolio={setPortfolioApp} />
           </div>
-          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn /></div>
+          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn behance /></div>
         </div>
         <div className="mb-1 flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
@@ -151,7 +165,7 @@ function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; on
         {experience.map(item => <article key={item.id} className="overflow-hidden rounded-2xl border border-border bg-card">
           <button type="button" aria-expanded={expanded === item.id} onClick={() => toggle(item.id)} className="flex w-full items-center gap-3 p-4 text-left">
             <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/15 font-bold text-primary">{item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
-            <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period} · {item.type}</span></span>
+            <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period === item.type ? item.period : `${item.period} · ${item.type}`}</span></span>
             <ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === item.id && "rotate-90")} />
           </button>
           {expanded === item.id && <div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed motion-safe:animate-fade-up">
