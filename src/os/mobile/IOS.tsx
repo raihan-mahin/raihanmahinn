@@ -80,25 +80,31 @@ function IOSLock() {
   );
 }
 
-function Grid({ ids }: { ids: AppId[] }) {
+function Grid({ ids, linkedIn = false }: { ids: AppId[]; linkedIn?: boolean }) {
   const os = useOS();
   const tileClass = "flex h-auto min-h-[80px] min-w-0 flex-col items-center justify-start gap-1.5 rounded-none p-0 animate-ios-zoom active:scale-90 hover:bg-transparent [&_svg]:size-[56px]";
   const tileLabel = "text-shadow-soft max-w-full truncate text-[12px] font-medium text-chrome-foreground";
   return <div className="grid w-full shrink-0 snap-center grid-cols-4 content-start gap-x-4 gap-y-4 px-6">
     {ids.map(id => <Button variant="ghost" key={id} onClick={() => os.open(id)} className={tileClass}><AppIcon id={id} className="size-[56px] shrink-0" /><span className={tileLabel}>{label(id)}</span></Button>)}
-    <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[56px] shrink-0 items-center justify-center"><span className="linkedin-icon translate-x-[4px]">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>
+    {linkedIn && <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[56px] shrink-0 items-center justify-center"><span className="linkedin-icon translate-x-[4px]">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>}
   </div>;
 }
 
 function IOSHome() {
   const os = useOS();
+  const pagesRef = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const goToPage = (index: number) => {
+    const el = pagesRef.current;
+    if (el) el.scrollTo({ left: index * el.clientWidth });
+  };
   return (
     <div className="fixed inset-0 flex flex-col">
       {os.prefs.wallpaper === "image" ? <img src={wallpaper} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className={cn("absolute inset-0", `wp-${os.prefs.wallpaper}`)} />}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <StatusBar light />
-        <div aria-label="Home apps" tabIndex={0} className="ios-home-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pt-1 pb-4 [scrollbar-width:none]">
-          <div className="flex w-full flex-col gap-3">
+        <div ref={pagesRef} aria-label="Home apps, swipe left or right between pages" tabIndex={0} onScroll={e => { const el = e.currentTarget; if (el.clientWidth) setPage(Math.round(el.scrollLeft / el.clientWidth)); }} className="ios-home-scroll flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none]">
+          <div className="flex w-full shrink-0 snap-start flex-col gap-3 overflow-y-auto pt-1 pb-2 [scrollbar-width:none]">
             <section className="home-profile mx-5 rounded-[22px] p-4 text-chrome-foreground">
               <div className="flex items-center gap-3"><Portrait className="size-[58px]" /><div className="min-w-0"><h2 className="text-[22px] font-bold">{profile.shortName}</h2><p className="mt-0.5 text-[12px] leading-snug opacity-75">{profile.headline}</p></div></div>
               <div className="mt-4 grid grid-cols-3 gap-2"><Button className="h-11 px-0 text-xs" onClick={() => os.open("recruiter")}>Quick View</Button><Button variant="secondary" className="h-11 px-0 text-xs" onClick={() => os.open("preview")}>Resume</Button><Button variant="secondary" className="h-11 px-0 text-xs" asChild><a href={`mailto:${profile.email}`}>Email</a></Button></div>
@@ -106,6 +112,10 @@ function IOSHome() {
             <section className="mx-5 rounded-[20px] bg-sticky px-4 py-3 text-sticky-foreground"><h2 className="text-[19px] font-bold">Start here 👋</h2><div className="mt-2 flex gap-5">{highlights.map(h => <p key={h.value} className="flex-1 text-[12px] leading-snug"><strong className="mr-1 text-[19px]">{h.value}</strong>{h.label}</p>)}</div><Button className="mt-3 h-11 w-full bg-island text-chrome-foreground hover:bg-island/90" onClick={() => os.open("photos", "cat:Featured")}>See all projects →</Button></section>
             <Grid ids={PAGE1} />
           </div>
+          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={[]} linkedIn /></div>
+        </div>
+        <div className="mb-1 flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
+          {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
         </div>
         <button onClick={() => os.setOverlay("spotlight")} className="glass mx-auto mb-3 flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-foreground"><Search size={13} />Search</button>
         <div className="glass mx-3 flex shrink-0 justify-around rounded-[2rem] px-3 py-3">
