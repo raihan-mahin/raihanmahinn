@@ -4,7 +4,7 @@ import { useRef, useState, type TouchEvent } from "react";
 import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import wallpaper from "@/assets/wallpaper-indigo.jpg";
-import { profile, highlights, experience } from "@/data/portfolio";
+import { profile, highlights, experience, workProjects } from "@/data/portfolio";
 import { APPS, MOBILE_APPS, type AppId } from "../apps-registry";
 import { useOS } from "../store";
 import { useClock } from "../useClock";
@@ -119,13 +119,13 @@ function IOSHome() {
               <button type="button" aria-label="Work — view career experience" onClick={() => setPortfolioApp("work")} className="home-profile flex min-w-0 flex-col rounded-[22px] p-3.5 text-left text-chrome-foreground transition-transform active:scale-[0.97]">
                 <span className="flex items-center justify-between gap-1 text-[15px] font-bold"><span className="flex items-center gap-1.5"><BriefcaseBusiness size={15} />Work</span><ChevronRight size={15} className="shrink-0 opacity-60" /></span>
                 <span className="mt-2.5 flex flex-1 flex-col justify-between gap-2">
-                  {experience.slice(0, 3).map(item => <span key={item.id} className="min-w-0 border-b border-white/10 pb-1.5 last:border-0 last:pb-0"><span className="block truncate text-[12px] font-semibold leading-tight">{item.org}</span><span className="mt-0.5 block truncate text-[10px] leading-tight opacity-70">{item.period}</span></span>)}
+                  {experience.slice(0, 3).map(item => <span key={item.id} className="min-w-0 border-b border-white/10 pb-1.5 last:border-0 last:pb-0"><span className="block text-[12px] font-semibold leading-tight">{item.org}</span><span className="mt-0.5 block truncate text-[10px] leading-tight opacity-70">{item.period}</span></span>)}
                 </span>
                 <span className="mt-2 text-[10px] font-medium opacity-75">View experience →</span>
               </button>
               <button type="button" aria-label="Projects — explore portfolio collections" onClick={() => os.open("photos")} className="flex min-w-0 flex-col rounded-[22px] bg-sticky p-3.5 text-left text-sticky-foreground transition-transform active:scale-[0.97]">
                 <span className="flex items-center justify-between gap-1 text-[15px] font-bold">Projects <ChevronRight size={15} className="shrink-0 opacity-60" /></span>
-                <span className="mt-2 flex flex-1 flex-col justify-center gap-2">{highlights.map(h => <span key={h.value} className="text-[11px] leading-tight"><strong className="mr-1 text-[23px] font-bold tracking-tight">{h.value}</strong>{h.label}</span>)}</span>
+                <span className="mt-2 flex flex-1 flex-col justify-center gap-1.5"><strong className="block text-[42px] font-bold leading-none tracking-tight">{workProjects.length}</strong><span className="text-[12px] font-semibold leading-tight">Projects &amp; campaigns</span><span className="text-[10px] leading-snug opacity-80">{highlights.map(h => h.value + " " + h.label).join(" · ")}</span></span>
                 <span className="mt-2 text-[10px] font-bold">Explore projects →</span>
               </button>
             </section>
@@ -165,7 +165,7 @@ function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; on
         {experience.map(item => <article key={item.id} className="overflow-hidden rounded-2xl border border-border bg-card">
           <button type="button" aria-expanded={expanded === item.id} onClick={() => toggle(item.id)} className="flex w-full items-center gap-3 p-4 text-left">
             <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/15 font-bold text-primary">{item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
-            <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period} · {item.type}</span></span>
+            <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period === item.type ? item.period : `${item.period} · ${item.type}`}</span></span>
             <ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === item.id && "rotate-90")} />
           </button>
           {expanded === item.id && <div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed motion-safe:animate-fade-up">
