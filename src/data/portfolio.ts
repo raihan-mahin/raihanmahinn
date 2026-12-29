@@ -104,10 +104,12 @@ export type CampaignVideo = { title: string; src: string; poster: string; width:
 export type CampaignBrand = { brand: string; videos: CampaignVideo[]; stills?: { title: string; src: string; width: number; height: number }[] };
 const xyz = (name: string) => `/media/xyz-agency/${name}`;
 const reel = (title: string, base: string, height = 1920): CampaignVideo => ({ title, src: xyz(`${base}.mp4`), poster: xyz(`${base}.jpg`), width: 1080, height });
+const decemberReel = (title: string, base: string): CampaignVideo => ({ title, src: xyz(`${base}.mp4`), poster: xyz(`${base}.jpg`), width: 720, height: 1280 });
 /** XYZ Agency campaign work by brand (owner-supplied files; separate from Music reels). */
 export const agencyCampaigns: CampaignBrand[] = [
   { brand: "Lux", videos: [reel("AirDrop", "lux-airdrop"), reel("Airport", "lux-airport"), reel("Truck", "lux-truck"), reel("Crazy", "lux-crazy", 1918)], stills: [{ title: "Puja Special Giveaway", src: xyz("lux-puja-giveaway.jpg"), width: 2048, height: 2048 }, { title: "Skin Care Reminder", src: xyz("Final%20v1.jpg"), width: 4675, height: 5842 }] },
-  { brand: "Lifebuoy", videos: [reel("Puja", "lifebuoy-puja")] },
+  { brand: "Lifebuoy", videos: [decemberReel("D3 Stump", "lifebuoy-d3-stump-v7"), decemberReel("D3 Trophy", "lifebuoy-d3-trophy-blue-outro"), reel("Puja", "lifebuoy-puja")], stills: [{ title: "Victory Day", src: xyz("lifebuoy-victory-day.webp"), width: 2048, height: 2048 }] },
+  { brand: "Dove", videos: [decemberReel("Christmas Creative", "dove-christmas-final"), decemberReel("Captcha Reel", "dove-captcha-v11"), decemberReel("Giveaway Comment Guide", "dove-comment-guide-v16"), decemberReel("Giveaway", "dove-giveaway-4")], stills: [{ title: "Victory Day", src: xyz("dove-victory-day.webp"), width: 1638, height: 2048 }] },
 ];
 
 export type BehanceWork = { id: string; title: string; type: string; caption: string; url: string; verified: boolean; thumbnail?: string; /** 808px cover of the same Behance artwork (Behance CDN size 808), stored locally. */ full?: string };
@@ -211,6 +213,7 @@ const behanceProjects = behanceWorks.filter((w) => !photosHiddenWorks.includes(w
 
 export const projects: Project[] = [
   ...behanceProjects,
+  { id: "surf-excel-victory-day", title: "Surf Excel · Victory Day", subtitle: "Campaign Creative · December 2026", summary: "A Victory Day creative for Surf Excel.", images: [xyz("surf-excel-victory-day.webp")], artwork: true },
   { id: "pureit-transition", title: "Pureit Brand Transition", subtitle: "Marketing BizLearner · Aug 2024–Jun 2026", role: "Part-time Marketing · supporting Pureit", summary: pureitStory, metrics: [{ value: "7+", label: "Touchpoints covered in the transition" }, { value: "2", label: "Markets · Bangladesh and Sri Lanka" }, { value: "3", label: "Product launches supported" }, { value: "300+", label: "Marketing assets developed by the team across three launches" }], images: ["/media/behance/234564039.jpg"], gradient: { from: "#e2483d", to: "#4a1036", tag: "#BrandTransition", star: true }, brandRow: { label: "Pureit transition · through BizLearner", names: ["Unilever", "Pureit", "A. O. Smith"] } },
   ...awards.map<Project>((a) => ({
     id: `award-${a.id}`, title: `${a.title} — ${a.rank}`, subtitle: `${a.organizer} · ${a.year}`, ...(a.team ? { role: `Team ${a.team}` } : {}),
@@ -236,7 +239,7 @@ export const photoRoots: PhotoRoot[] = [
   { id: "XYZ Agency", ids: ["agency"], gradient: { from: "#ff6b00", to: "#4a1200", tag: "#IndependentAgency" } },
   { id: "Legend International School", ids: ["legend"], gradient: { from: "#c9a227", to: "#1b1b1b", tag: "#SchoolMarketing" } },
   { id: "Campaigns & Creative", gradient: { from: "#00a651", to: "#05351c", tag: "#Campaigns" }, albums: [
-    { id: "campaigns", title: "Curated", ids: ["bh-skin", "bh-bankcard", "bh-promo-video", "bh-promo-social", "bh-social", "bh-social-brand"] },
+    { id: "campaigns", title: "Curated", ids: ["surf-excel-victory-day", "bh-skin", "bh-bankcard", "bh-promo-video", "bh-promo-social", "bh-social", "bh-social-brand"] },
     { id: "berger", title: "Outdoor", ids: ["bh-berger", "bh-billboard"] },
     { id: "pureit", title: "Pureit", ids: ["bh-pureit-cat", "bh-pureit-man"] },
     { id: "packaging", title: "Packaging", ids: ["bh-parachute"] },
