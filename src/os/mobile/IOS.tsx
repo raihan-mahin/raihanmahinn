@@ -4,7 +4,7 @@ import { useRef, useState, type TouchEvent } from "react";
 import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import wallpaper from "@/assets/wallpaper-indigo.jpg";
-import { profile, highlights, experience, workProjects } from "@/data/portfolio";
+import { profile, highlights, experience } from "@/data/portfolio";
 import { APPS, MOBILE_APPS, type AppId } from "../apps-registry";
 import { useOS } from "../store";
 import { useClock } from "../useClock";
@@ -84,9 +84,9 @@ type PortfolioApp = "work" | "playbook";
 
 function Grid({ ids, linkedIn = false, behance = false, onPortfolio }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; onPortfolio?: (app: PortfolioApp) => void }) {
   const os = useOS();
-  const tileClass = "flex h-auto min-h-[80px] min-w-0 flex-col items-center justify-start gap-1.5 rounded-none p-0 animate-ios-zoom active:scale-90 hover:bg-transparent [&_svg]:size-[56px]";
+  const tileClass = "flex h-auto min-h-[76px] min-w-0 flex-col items-center justify-start gap-1 rounded-none p-0 animate-ios-zoom active:scale-90 hover:bg-transparent [&_svg]:size-[56px]";
   const tileLabel = "text-shadow-soft max-w-full truncate text-[12px] font-medium text-chrome-foreground";
-  return <div className="grid w-full shrink-0 snap-center grid-cols-4 content-start gap-x-4 gap-y-4 px-6">
+  return <div className="grid w-full shrink-0 snap-center grid-cols-4 content-start gap-x-3 gap-y-2 px-5">
     {ids.map(id => <Button variant="ghost" key={id} onClick={() => os.open(id)} className={tileClass}><AppIcon id={id} className="size-[56px] shrink-0" /><span className={tileLabel}>{label(id)}</span></Button>)}
     {onPortfolio && ([["playbook", "Playbook", BookOpen, "from-amber-500 to-orange-700"]] as const).map(([id, name, Icon, color]) => <Button key={id} variant="ghost" onClick={() => onPortfolio(id)} className={tileClass}><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br text-white shadow-md", color)}><Icon className="!size-7" strokeWidth={1.8} /></span><span className={tileLabel}>{name}</span></Button>)}
     {linkedIn && <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[56px] shrink-0 items-center justify-center"><span className="linkedin-icon translate-x-[4px]">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>}
@@ -110,35 +110,42 @@ function IOSHome() {
       <div className="relative flex min-h-0 flex-1 flex-col">
         <StatusBar light />
         <div ref={pagesRef} aria-label="Home apps, swipe left or right between pages" tabIndex={0} onScroll={e => { const el = e.currentTarget; if (el.clientWidth) setPage(Math.round(el.scrollLeft / el.clientWidth)); }} className="ios-home-scroll flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none]">
-          <div className="flex w-full shrink-0 snap-start flex-col gap-3 overflow-y-auto pt-1 pb-2 [scrollbar-width:none]">
-            <section className="home-profile mx-5 rounded-[22px] p-4 text-chrome-foreground">
-              <div className="flex items-center gap-3"><Portrait className="size-[58px]" /><div className="min-w-0"><h2 className="text-[22px] font-bold">{profile.shortName}</h2><p className="mt-0.5 text-[12px] leading-snug opacity-75">{profile.headline}</p></div></div>
-              <div className="mt-4 grid grid-cols-3 gap-2"><Button className="h-11 px-0 text-xs" onClick={() => os.open("recruiter")}>Quick View</Button><Button variant="secondary" className="h-11 px-0 text-xs" onClick={() => os.open("preview")}>Resume</Button><Button variant="secondary" className="h-11 px-0 text-xs" asChild><a href={`mailto:${profile.email}`}>Email</a></Button></div>
+          <div className="flex w-full shrink-0 snap-start flex-col gap-2 overflow-y-auto pt-1 pb-1 [scrollbar-width:none]">
+            <section className="home-profile mx-4 shrink-0 rounded-[20px] px-3 py-2.5 text-chrome-foreground">
+              <div className="flex items-center gap-2.5"><Portrait className="size-[44px] shrink-0" /><div className="min-w-0"><h2 className="text-[22px] font-bold leading-tight">{profile.shortName}</h2><p className="mt-0.5 text-[12px] leading-snug opacity-75">{profile.headline}</p></div></div>
+              <div className="mt-2 grid grid-cols-3 gap-1.5"><Button className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" onClick={() => os.open("recruiter")}>Quick View</Button><Button variant="secondary" className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" onClick={() => os.open("preview")}>Resume</Button><Button variant="secondary" className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" asChild><a href={"mailto:" + profile.email}>Email</a></Button></div>
             </section>
-            <section className="mx-5 grid grid-cols-2 items-stretch gap-3" aria-label="Career and project widgets">
-              <button type="button" aria-label="Work — view career experience" onClick={() => setPortfolioApp("work")} className="home-profile flex min-w-0 flex-col rounded-[22px] p-3.5 text-left text-chrome-foreground transition-transform active:scale-[0.97]">
+            <section className="mx-4 grid shrink-0 grid-cols-2 items-stretch gap-2.5" aria-label="Career and project widgets">
+              <button type="button" aria-label="Work — view career experience" onClick={() => setPortfolioApp("work")} className="home-profile flex min-w-0 flex-col rounded-[20px] p-2.5 text-left text-chrome-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
                 <span className="flex items-center justify-between gap-1 text-[15px] font-bold"><span className="flex items-center gap-1.5"><BriefcaseBusiness size={15} />Work</span><ChevronRight size={15} className="shrink-0 opacity-60" /></span>
-                <span className="mt-2.5 flex flex-1 flex-col justify-between gap-2">
-                  {experience.slice(0, 3).map(item => <span key={item.id} className="min-w-0 border-b border-white/10 pb-1.5 last:border-0 last:pb-0"><span className="block text-[12px] font-semibold leading-tight">{item.org}</span><span className="mt-0.5 block truncate text-[10px] leading-tight opacity-70">{item.period}</span></span>)}
+                <span className="mt-2 flex flex-1 flex-col justify-center gap-1.5">
+                  {[
+                    { org: "XYZ Agency", title: "XYZ Agency", logo: "" },
+                    { org: "BizLearner", title: "Unilever Bangladesh", logo: "/media/logos/unilever.jpg" },
+                    { org: "X Integrated Marketing Agency", title: "Integrated Marketing Agency", logo: "https://images.contactout.com/companies/8ad515ca2c0de861a9d8fef2ef6be4db" },
+                  ].map(item => <span key={item.org} className="flex min-w-0 items-center gap-1.5">
+                    <span className={cn("grid size-7 shrink-0 place-items-center overflow-hidden rounded-md", item.logo ? "bg-white" : "border border-white/15 bg-white/5")}>{item.logo && <img src={item.logo} alt="" referrerPolicy="no-referrer" className="size-full object-contain" onError={e => { e.currentTarget.style.visibility = "hidden"; }} />}</span>
+                    <span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold leading-tight">{item.title}</span><span className="mt-0.5 block text-[10px] leading-tight opacity-70">{experience.find(entry => entry.org === item.org)?.period}</span></span>
+                  </span>)}
                 </span>
-                <span className="mt-2 text-[10px] font-medium opacity-75">View experience →</span>
+                <span className="mt-1.5 text-[10px] font-medium opacity-75">View experience →</span>
               </button>
-              <button type="button" aria-label="Projects — explore portfolio collections" onClick={() => os.open("photos")} className="flex min-w-0 flex-col rounded-[22px] bg-sticky p-3.5 text-left text-sticky-foreground transition-transform active:scale-[0.97]">
+              <button type="button" aria-label="Projects — explore portfolio collections" onClick={() => os.open("photos")} className="flex min-w-0 flex-col rounded-[20px] bg-sticky p-2.5 text-left text-sticky-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
                 <span className="flex items-center justify-between gap-1 text-[15px] font-bold">Projects <ChevronRight size={15} className="shrink-0 opacity-60" /></span>
-                <span className="mt-2 flex flex-1 flex-col justify-center gap-1.5"><strong className="block text-[42px] font-bold leading-none tracking-tight">{workProjects.length}</strong><span className="text-[12px] font-semibold leading-tight">Projects &amp; campaigns</span><span className="text-[10px] leading-snug opacity-80">{highlights.map(h => h.value + " " + h.label).join(" · ")}</span></span>
-                <span className="mt-2 text-[10px] font-bold">Explore projects →</span>
+                <span className="mt-1.5 flex flex-1 flex-col justify-center gap-1.5">{highlights.map(h => <span key={h.value} className="flex items-baseline gap-1.5 text-[12px] leading-tight"><strong className="shrink-0 text-[23px] font-bold tracking-tight">{h.value}</strong><span>{h.value === "7" ? "national podiums" : h.label}</span></span>)}</span>
+                <span className="mt-1.5 text-[10px] font-bold">Explore projects →</span>
               </button>
             </section>
             <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar"), "awards"]} onPortfolio={setPortfolioApp} />
           </div>
           <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn behance /></div>
         </div>
-        <div className="mb-1 flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
+        <div className="flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
         </div>
-        <button onClick={() => os.setOverlay("spotlight")} className="glass mx-auto mb-3 flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-foreground"><Search size={13} />Search</button>
-        <div className="glass mx-3 flex shrink-0 justify-around rounded-[2rem] px-3 py-3">
-          {DOCK.map((id) => <button key={id} aria-label={`Open ${label(id)}`} onClick={() => os.open(id)} className="active:scale-90"><AppIcon id={id} className="size-[60px]" size={28} /></button>)}
+        <button onClick={() => os.setOverlay("spotlight")} className="glass mx-auto mb-2 flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-foreground"><Search size={13} />Search</button>
+        <div className="glass mx-3 flex shrink-0 justify-around rounded-[2rem] px-3 py-2 [@media(max-height:700px)]:py-1.5">
+          {DOCK.map((id) => <button key={id} aria-label={`Open ${label(id)}`} onClick={() => os.open(id)} className="active:scale-90"><AppIcon id={id} className="size-[56px] [@media(max-height:700px)]:size-[50px]" size={28} /></button>)}
         </div>
         <HomeIndicator light />
       </div>
