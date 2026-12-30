@@ -94,12 +94,44 @@ function Grid({ ids, linkedIn = false, behance = false, onPortfolio }: { ids: Ap
   </div>;
 }
 
+
+const portfolioMotion = ` 
+@keyframes mahin-app-in { from {opacity:0; transform:translateY(22px) scale(.97)} to {opacity:1; transform:none} }
+@keyframes mahin-app-out { from {opacity:1;transform:translateY(0) scale(1)} to {opacity:0;transform:translateY(15px) scale(.97)} }
+@keyframes mahin-rise { from {opacity:0; transform:translateY(16px)} to {opacity:1;transform:none} }
+@keyframes mahin-glow { from {opacity:.25; transform:translate3d(-12%,0,0) scale(.96)} to {opacity:.6;transform:translate3d(8%,-8%,0) scale(1.08)} }
+.mahin-app-enter {animation:mahin-app-in .34s cubic-bezier(.2,.8,.2,1) both; transform-origin:center bottom}
+.mahin-app-exit {animation:mahin-app-out .18s ease-in both; pointer-events:none}
+.mahin-portfolio-hero {position:relative;isolation:isolate}
+.mahin-portfolio-hero::before {content:'';position:absolute;inset:-35% -25% auto 30%;height:180%;z-index:-1;background:radial-gradient(ellipse,rgba(129,140,248,.40),transparent 65%);pointer-events:none;animation:mahin-glow 6s ease-in-out infinite alternate}
+.mahin-portfolio-hero > * {animation:mahin-rise .48s cubic-bezier(.16,1,.3,1) both}
+.mahin-portfolio-hero > :nth-child(2) {animation-delay:60ms}
+.mahin-portfolio-hero > :nth-child(3) {animation-delay:110ms}
+.mahin-portfolio-hero > :nth-child(4) {animation-delay:160ms}
+.mahin-filter {animation:mahin-rise .38s 100ms cubic-bezier(.16,1,.3,1) both}
+.mahin-card {animation:mahin-rise .44s cubic-bezier(.16,1,.3,1) both;transition:border-color .24s,box-shadow .24s}
+.mahin-card:nth-child(2) {animation-delay:45ms}.mahin-card:nth-child(3) {animation-delay:90ms}.mahin-card:nth-child(4) {animation-delay:135ms}.mahin-card:nth-child(5) {animation-delay:180ms}.mahin-card:nth-child(6) {animation-delay:225ms}
+.mahin-card[data-open=true] {border-color:rgba(129,140,248,.55);box-shadow:0 8px 24px rgba(30,41,99,.15)}
+.mahin-card > button,.mahin-filter button {transition:background-color .22s,transform .19s,color .22s,border-color .22s}
+.mahin-card > button:active,.mahin-filter button:active {transform:scale(.985)}
+.mahin-disclosure {display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .34s cubic-bezier(.16,1,.3,1),opacity .24s ease}
+.mahin-disclosure > div {min-height:0;overflow:hidden}
+.mahin-disclosure[data-open=true] {grid-template-rows:1fr;opacity:1}
+@media(prefers-reduced-motion:reduce){.mahin-app-enter,.mahin-app-exit,.mahin-portfolio-hero::before,.mahin-portfolio-hero > *,.mahin-card,.mahin-filter{animation:none}.mahin-disclosure,.mahin-card,.mahin-card > button,.mahin-filter button{transition:none}}
+`;
+
 function IOSHome() {
   const os = useOS();
   const pagesRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
   const [portfolioApp, setPortfolioApp] = useState<PortfolioApp | null>(null);
-  const closePortfolio = () => setPortfolioApp(null);
+  const [closingPortfolio, setClosingPortfolio] = useState(false);
+  const closePortfolio = () => {
+    if (closingPortfolio) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setPortfolioApp(null); return; }
+    setClosingPortfolio(true);
+    window.setTimeout(() => { setPortfolioApp(null); setClosingPortfolio(false); }, 180);
+  };
   const goToPage = (index: number) => {
     const el = pagesRef.current;
     if (el) el.scrollTo({ left: index * el.clientWidth });
@@ -149,7 +181,7 @@ function IOSHome() {
         </div>
         <HomeIndicator light />
       </div>
-      {portfolioApp && <div className="native-dark fixed inset-0 z-30 flex flex-col overflow-hidden bg-background text-foreground"><div className="absolute inset-x-0 top-0 z-20"><StatusBar light /></div><div className="relative min-h-0 flex-1"><PortfolioWorkspace key={portfolioApp} app={portfolioApp} onBack={closePortfolio} onProjects={() => { closePortfolio(); os.open("photos", "cat:Featured"); }} /></div><div className="absolute inset-x-0 bottom-0 z-20"><HomeIndicator light onTap={closePortfolio} /></div></div>}
+      {portfolioApp && <div className={cn("native-dark fixed inset-0 z-30 flex flex-col overflow-hidden bg-background text-foreground", closingPortfolio ? "mahin-app-exit" : "mahin-app-enter")}><div className="absolute inset-x-0 top-0 z-20"><StatusBar light /></div><div className="relative min-h-0 flex-1"><PortfolioWorkspace key={portfolioApp} app={portfolioApp} onBack={closePortfolio} onProjects={() => { closePortfolio(); os.open("photos", "cat:Featured"); }} /></div><div className="absolute inset-x-0 bottom-0 z-20"><HomeIndicator light onTap={closePortfolio} /></div></div>}
     </div>
   );
 }
@@ -163,32 +195,33 @@ function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; on
   const isWork = app === "work";
   return <IOSPage title={isWork ? "Work" : "Playbook"} backLabel="Home" onBack={onBack}>
     <div className="mx-4 mb-10 space-y-4">
-      <section className="overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-5 text-white">
+      <section className="overflow-hidden mahin-portfolio-hero rounded-3xl border border-border bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-5 text-white">
         <p className="text-xs font-medium uppercase tracking-widest text-indigo-200">{isWork ? "Career experience" : "Marketing approach"}</p>
         <h3 className="mt-2 text-2xl font-bold leading-tight">{isWork ? "From brand strategy to execution." : "Make the right message matter."}</h3>
         <p className="mt-2 text-sm leading-relaxed text-slate-300">{isWork ? "Explore my roles, contributions and lessons across brand marketing, agencies and education." : "A practical framework for translating audience insight into creative ideas and coordinated campaigns."}</p>
+        {!isWork && <div className="mt-5 flex items-center gap-3 border-t border-white/15 pt-4"><strong className="text-3xl font-bold tabular-nums text-indigo-200">{plays.length}</strong><span className="text-sm leading-tight text-slate-300">marketing principles<br/>from real projects</span></div>}
       </section>
       {isWork ? <div className="space-y-3">
-        {experience.map(item => <article key={item.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+        {experience.map(item => <article key={item.id} data-open={expanded === item.id} className="mahin-card overflow-hidden rounded-2xl border border-border bg-card">
           <button type="button" aria-expanded={expanded === item.id} onClick={() => toggle(item.id)} className="flex w-full items-center gap-3 p-4 text-left">
             <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/15 font-bold text-primary">{item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
             <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period === item.type ? item.period : `${item.period} · ${item.type}`}</span></span>
             <ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === item.id && "rotate-90")} />
           </button>
-          {expanded === item.id && <div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed motion-safe:animate-fade-up">
+          <div className="mahin-disclosure" data-open={expanded === item.id} aria-hidden={expanded !== item.id}><div><div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed">
             {item.context && <p className="font-medium text-primary">{item.context}</p>}
             {item.clients && <div className="flex flex-wrap gap-1.5">{item.clients.map(client => <span key={client} className="rounded-full bg-muted px-2.5 py-1 text-xs">{client}</span>)}</div>}
             {item.bullets.map((bullet, i) => <p key={i}>{bullet}</p>)}
-          </div>}
+          </div></div></div>
         </article>)}
       </div> : <>
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Filter marketing strategies">
+        <div className="mahin-filter flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" aria-label="Filter marketing strategies">
           {["All","Research","Strategy","Creative","Execution","Learning"].map(group => <button key={group} type="button" aria-pressed={filter === group} onClick={() => { setFilter(group); setExpanded(null); }} className={cn("shrink-0 rounded-full border px-3 py-2 text-xs font-medium", filter === group ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>{group}</button>)}
         </div>
-        <div className="space-y-3">
-          {plays.filter(play => filter === "All" || play[1] === filter).map(([title, group, principle, example]) => <article key={title} className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div key={filter} className="space-y-3">
+          {plays.filter(play => filter === "All" || play[1] === filter).map(([title, group, principle, example]) => <article key={title} data-open={expanded === title} className="mahin-card overflow-hidden rounded-2xl border border-border bg-card">
             <button type="button" aria-expanded={expanded === title} onClick={() => toggle(title)} className="flex w-full items-center gap-3 p-4 text-left"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-400"><BookOpen size={20} /></span><span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group}</span><strong className="mt-1 block text-base leading-tight">{title}</strong></span><ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === title && "rotate-90")} /></button>
-            {expanded === title && <div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed motion-safe:animate-fade-up"><p>{principle}</p><div className="rounded-xl bg-muted p-3"><p className="mb-1 text-xs font-semibold text-muted-foreground">In practice</p><p>{example}</p></div></div>}
+            <div className="mahin-disclosure" data-open={expanded === title} aria-hidden={expanded !== title}><div><div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed"><p>{principle}</p><div className="rounded-xl bg-muted p-3"><p className="mb-1 text-xs font-semibold text-muted-foreground">In practice</p><p>{example}</p></div></div></div></div>
           </article>)}
         </div>
       </>}
@@ -217,7 +250,7 @@ function IOSApp({ id, payload }: { id: AppId; payload?: string | undefined }) {
     default: body = <IOSPage title={label(id)} backLabel="Home" onBack={home} large={false} inset={false}><div className="h-[calc(100dvh-140px)]"><AppBody id={id} payload={payload} /></div></IOSPage>;
   }
   return (
-    <div className={cn("fixed inset-0 z-30 flex flex-col overflow-hidden bg-background text-foreground", ["recruiter", "finder", "notes", "messages", "settings", "music", "photos", "awards"].includes(id) && "native-dark")}>
+    <div className={cn("mahin-app-enter fixed inset-0 z-30 flex flex-col overflow-hidden bg-background text-foreground", ["recruiter", "finder", "notes", "messages", "settings", "music", "photos", "awards"].includes(id) && "native-dark")}>
       <div className="absolute inset-x-0 top-0 z-20"><StatusBar light={["recruiter", "finder", "notes", "messages", "settings", "music", "photos", "awards"].includes(id)} /></div>
       <div className="relative min-h-0 flex-1">{body}</div>
       <div className="absolute inset-x-0 bottom-0 z-20"><HomeIndicator light={["recruiter", "finder", "notes", "messages", "settings", "music", "photos", "awards"].includes(id)} onTap={home} /></div>
@@ -230,6 +263,7 @@ export function IOSShell() {
   const top = os.windows.filter((w) => !w.minimized).sort((a, b) => b.z - a.z)[0];
   return (
     <div className={cn("fixed inset-0 overflow-hidden", os.prefs.theme === "dark" && "dark")}>
+      <style>{portfolioMotion}</style>
       <h1 className="sr-only">Mahin OS — Raihan Mahin portfolio</h1>
       <div inert={Boolean(top)} aria-hidden={Boolean(top)}><IOSHome /></div>
       {top && <IOSApp key={top.id} id={top.id} payload={top.payload} />}
