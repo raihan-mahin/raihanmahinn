@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Portrait } from "../Portrait";
 import { useRef, useState, type TouchEvent } from "react";
-import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight, Instagram } from "lucide-react";
+import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight, Instagram, MapPinned } from "lucide-react";
 import { cn } from "@/lib/utils";
 import wallpaper from "@/assets/wallpaper-indigo.jpg";
 import { profile, highlights, experience } from "@/data/portfolio";
@@ -15,6 +15,7 @@ import { resolvePhotoCategory, type ProjectCategory } from "@/data/portfolio";
 import { IOSPage, IOSNotes, IOSPhotos, IOSFiles, IOSSettings, IOSRecruiter } from "./MobileApps";
 import { Messages } from "../apps/Messages";
 import { Music } from "../apps/Music";
+import { TravelMap } from "./TravelMap";
 
 const PAGE1 = MOBILE_APPS;
 const DOCK: AppId[] = ["notes", "messages", "photos"];
@@ -80,9 +81,9 @@ function IOSLock() {
   );
 }
 
-type PortfolioApp = "work" | "playbook";
+type PortfolioApp = "work" | "playbook" | "map";
 
-function Grid({ ids, linkedIn = false, behance = false, social = false, replaceMusic = false, onPortfolio }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; social?: boolean; replaceMusic?: boolean; onPortfolio?: (app: PortfolioApp) => void }) {
+function Grid({ ids, linkedIn = false, behance = false, social = false, replaceMusic = false, onPortfolio, onTravel }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; social?: boolean; replaceMusic?: boolean; onPortfolio?: (app: PortfolioApp) => void; onTravel?: () => void }) {
   const os = useOS();
   const tileClass = "flex h-auto min-h-[80px] min-w-0 flex-col items-center justify-start gap-1 rounded-none p-0 animate-ios-zoom active:scale-90 hover:bg-transparent [&_svg]:size-[60px]";
   const tileLabel = "text-shadow-soft max-w-full truncate text-[12px] font-medium text-chrome-foreground";
@@ -92,6 +93,7 @@ function Grid({ ids, linkedIn = false, behance = false, social = false, replaceM
     {linkedIn && <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[60px] shrink-0 items-center justify-center"><span className="linkedin-icon">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>}
     {behance && <Button variant="ghost" asChild className={tileClass}><a aria-label="Behance" href="https://www.behance.net/raihanmahin" target="_blank" rel="noreferrer"><span className="grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-blue-600 text-[23px] font-bold tracking-tight text-white shadow-md">Bē</span><span className={tileLabel}>Behance</span></a></Button>}
     {social && ([{name:"GitHub",href:"https://github.com/raihan-mahin",logo:"https://cdn.simpleicons.org/github/ffffff",color:"bg-slate-950 border border-white/15"},{name:"Facebook",href:"https://www.facebook.com/raihan.mahin.779",logo:"https://cdn.simpleicons.org/facebook/ffffff",color:"bg-[#1877f2]"},{name:"Instagram",href:"https://www.instagram.com/sarcastic_plastic_/",logo:"",color:"bg-gradient-to-tr from-amber-400 via-pink-600 to-violet-700"}]).map(({name,href,logo,color}) => <Button key={name} variant="ghost" asChild className={tileClass}><a aria-label={name} href={href} target="_blank" rel="noreferrer"><span className={cn("grid size-[60px] shrink-0 place-items-center rounded-[15px] text-white shadow-md",color)}>{logo ? <img src={logo} alt="" className="size-9 object-contain" /> : <Instagram className="!size-8" strokeWidth={1.9}/>}</span><span className={tileLabel}>{name}</span></a></Button>)}
+    {onTravel && <Button variant="ghost" onClick={onTravel} className={tileClass}><span className="grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br from-teal-300 via-emerald-600 to-sky-800 text-white shadow-md"><MapPinned className="!size-8" strokeWidth={1.8}/></span><span className={tileLabel}>Map</span></Button>}
   </div>;
 }
 
@@ -183,7 +185,7 @@ function IOSHome() {
             </section>
             <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar" && id !== "finder"), "awards"]} onPortfolio={setPortfolioApp} replaceMusic linkedIn />
           </div>
-          <div className="w-full shrink-0 snap-start pt-3 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar" || id === "music" || id === "finder")} behance social /></div>
+          <div className="w-full shrink-0 snap-start pt-3 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar" || id === "music" || id === "finder")} behance social onTravel={() => setPortfolioApp("map")} /></div>
         </div>
         <div className="mb-[3px] flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
@@ -199,12 +201,13 @@ function IOSHome() {
   );
 }
 
-const plays = [["Understand the audience","Research","Start with the audience's needs, behavior and context before deciding what to communicate.","Pureit: competitor research in Bangladesh helped inform campaign planning."],["Define the value proposition","Strategy","Find the product benefit that is worth choosing and express it as one clear message.","BizMetrics 2026: our team developed a new product concept and a go-to-market plan."],["Make the message memorable","Creative","Connect the brand's promise with a hook that feels relevant to the audience. Choose formats around the idea, not the other way around.","XYZ Agency: shape short-form concepts, visuals and edits around each brand's voice."],["Localize without losing identity","Execution","Adapt language, retail materials and digital touchpoints while keeping the core brand consistent.","Pureit: Sri Lanka rollout materials in Sinhala and Tamil, alongside the brand transition."],["Build the launch system","Execution","Align product messaging, prelaunch assets, online listings and retail materials across the teams doing the work.","Pureit: supported Marina, Wave and Ultima Pro launches; the team developed 300+ assets."],["Listen and refine","Learning","Treat recurring customer questions and feedback as signals to improve communication and execution.","X Integrated Marketing Agency: five client accounts, with a 90% on-time response rate."]];
+const plays = [["Turn research into a decision","Research","Start with a market question, not a creative brief. Audit the existing communication, compare competitors’ positioning, price cues and point-of-sale material, then identify what is missing from the customer journey.","Pureit Bangladesh: I began with audit work, competitor research and campaign planning. This shaped how I approached the brand’s product messaging and retail materials."],["Make ownership change feel seamless","Strategy","Protect the brand promise while making the new company identity consistent. Map every customer-facing touchpoint, establish a clear visual direction, then coordinate the handover across packaging, manuals, retail displays and online listings.","Pureit → A. O. Smith: I helped support the transition across 7+ touchpoints in Bangladesh and Sri Lanka. The priority was to retain Pureit’s identity while aligning the company branding."],["Translate product value into household savings","Strategy","A product benefit becomes persuasive when the customer can connect it to their daily routine. For a water purifier such as Pureit Classic, frame the upfront price alongside the recurring cost and effort of boiling water with gas. Verify the inputs before making a numerical comparison. Then adapt the same value story into digital, print and retail communication.","Illustrative communication concept based on my Pureit work: a simple side-by-side cost comparison for a digital post, an explanatory print visual and an in-store conversation aid. This is a proposed strategy, not a claimed published campaign."],["Make the message memorable","Creative","Build ideas from audience tension and a single core message. Select an engaging hook before choosing the format. Match visual language, pacing and copy to the individual brand instead of repeating a formula.","XYZ Agency: I work on short-form concepts and creative assets for Lux, Lifebuoy and Dove, tailoring the visuals and edit around each brand’s voice."],["Localize without losing identity","Execution","Keep the core brand consistent while adapting language and retail details to the market. Coordinate translated copy, layout and approvals; check that key messages survive the adaptation.","Pureit: I prepared Sri Lanka rollout materials in Sinhala and Tamil, two languages I do not speak, as part of the brand transition."],["Build a coordinated launch system","Execution","Work backwards from launch day. Align product messages across prelaunch materials, online listings and retail displays, with clear ownership, version control and feedback loops.","Pureit: I supported Marina, Wave and Ultima Pro launches and helped build Ultima Pro prelaunch materials from scratch. The team developed 300+ marketing assets across the three launches."],["Turn customer questions into insight","Learning","Recurring questions signal gaps in the customer journey. Categorize feedback, respond in the brand voice, then use patterns to inform clearer messaging, FAQs and campaign execution.","X Integrated Marketing Agency: I managed engagement for five client accounts with a 90% on-time response rate."]];
 
 function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; onBack: () => void; onProjects: () => void }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState("All");
   const toggle = (id: string) => setExpanded(prev => prev === id ? null : id);
+  if (app === "map") return <TravelMap onBack={onBack} />;
   const isWork = app === "work";
   return <IOSPage title={isWork ? "Work" : "Playbook"} backLabel="Home" onBack={onBack}>
     <div className="mx-4 mb-10 space-y-4">
@@ -212,13 +215,13 @@ function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; on
         <p className="text-xs font-medium uppercase tracking-widest text-indigo-200">{isWork ? "Career experience" : "Marketing approach"}</p>
         <h3 className="mt-2 text-2xl font-bold leading-tight">{isWork ? "From brand strategy to execution." : "Make the right message matter."}</h3>
         <p className="mt-2 text-sm leading-relaxed text-slate-300">{isWork ? "Explore my roles, contributions and lessons across brand marketing, agencies and education." : "A practical framework for translating audience insight into creative ideas and coordinated campaigns."}</p>
-        {!isWork && <div className="mt-5 flex items-center gap-3 border-t border-white/15 pt-4"><strong className="text-3xl font-bold tabular-nums text-indigo-200">{plays.length}</strong><span className="text-sm leading-tight text-slate-300">marketing principles<br/>from real projects</span></div>}
+        {!isWork && <div className="mt-5 flex items-center gap-3 border-t border-white/15 pt-4"><strong className="text-3xl font-bold tabular-nums text-indigo-200">{plays.length}</strong><span className="text-sm leading-tight text-slate-300">marketing approaches<br/>from experience and practice</span></div>}
       </section>
       {isWork ? <div className="space-y-3">
         {experience.map(item => <article key={item.id} data-open={expanded === item.id} className="mahin-card overflow-hidden rounded-2xl border border-border bg-card">
           <button type="button" aria-expanded={expanded === item.id} onClick={() => toggle(item.id)} className="flex w-full items-center gap-3 p-4 text-left">
-            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/15 font-bold text-primary">{item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
-            <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period === item.type ? item.period : `${item.period} · ${item.type}`}</span></span>
+            <span className={cn("grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl font-bold", item.id === "bizlearner" || item.org === "X Integrated Marketing Agency" ? "bg-white" : "border border-border bg-muted text-muted-foreground")}>{item.id === "bizlearner" ? <img src="/media/logos/unilever.jpg" alt="" className="size-full object-contain p-1" /> : item.org === "X Integrated Marketing Agency" ? <img src="https://images.contactout.com/companies/8ad515ca2c0de861a9d8fef2ef6be4db" alt="" referrerPolicy="no-referrer" className="size-full object-contain" /> : item.org === "XYZ Agency" ? null : item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
+            <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.id === "bizlearner" ? "Unilever Bangladesh" : item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.id === "bizlearner" ? "BizLearner – Marketing" : item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period === item.type ? item.period : `${item.period} · ${item.type}`}</span></span>
             <ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === item.id && "rotate-90")} />
           </button>
           <div className="mahin-disclosure" data-open={expanded === item.id} aria-hidden={expanded !== item.id}><div><div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed">

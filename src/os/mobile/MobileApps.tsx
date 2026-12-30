@@ -80,15 +80,29 @@ function SearchField({ value, onChange, placeholder }: { value: string; onChange
 }
 
 /* ---------- Photos / Awards / Brands ---------- */
+function CampaignHero({ p }: { p: Project }) {
+  const from = p.gradient?.from ?? "#334c86";
+  const to = p.gradient?.to ?? "#14213d";
+  return <section className="mh-campaign relative isolate mb-5 overflow-hidden rounded-3xl p-5 text-white shadow-lg" style={{backgroundImage: "linear-gradient(145deg," + from + "," + to + ")"}}>
+    <style>{`@keyframes mh-campaign-rise { from { opacity:0; transform:translateY(16px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } } @keyframes mh-campaign-float { 0%,100% { transform:translate(-8%, -5%) scale(1); } 50% { transform:translate(12%,8%) scale(1.25); } } .mh-campaign { animation:mh-campaign-rise .65s cubic-bezier(.2,.7,.2,1) both; } .mh-campaign-orb { animation:mh-campaign-float 7s ease-in-out infinite; } .mh-campaign-copy { animation:mh-campaign-rise .65s .14s both; } @media(prefers-reduced-motion:reduce){ .mh-campaign,.mh-campaign-orb,.mh-campaign-copy{ animation:none; } }`}</style>
+    <div aria-hidden className="mh-campaign-orb pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/25 blur-[55px]"/>
+    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"/>
+    <div className="mh-campaign-copy relative pt-5">
+      {p.badge && <span className="inline-flex rounded-full border border-white/30 bg-black/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">{p.badge}</span>}
+      <h2 className="mt-4 text-[32px] font-bold leading-[1.04] tracking-tight drop-shadow-sm">{p.title}</h2>
+      <p className="mt-3 text-sm font-medium text-white/90">{p.subtitle}</p>
+      {p.role && <div className="mt-5 border-t border-white/25 pt-3"><span className="text-xs font-semibold uppercase tracking-wider text-white/70">My role</span><p className="mt-1 text-sm font-medium">{p.role}</p></div>}
+    </div>
+  </section>;
+}
+
 function ProjectDetail({ p, back, onBack }: { p: Project; back: string; onBack: () => void }) {
-  if (p.campaigns) return <IOSPage title={p.title} backLabel={back} onBack={onBack} large={false} photos><div className="px-4 pb-12 pt-2"><CampaignDestination project={p}/></div></IOSPage>;
+  if (p.campaigns) return <IOSPage title={p.title} backLabel={back} onBack={onBack} large={false} photos><div className="px-4 pb-12 pt-2"><CampaignHero p={p}/><CampaignDestination project={p}/></div></IOSPage>;
   return (
     <IOSPage title="" backLabel={back} onBack={onBack} large={false} photos>
-      <div className="px-4 pb-12">
-        <ProjectGallery project={p}/>
-        <div className="mt-4 flex flex-wrap items-center gap-2">{p.badge && <Badge>{p.badge}</Badge>}<span className="text-xs text-muted-foreground">{p.subtitle}</span></div>
-        <h2 className="my-2 text-[26px] font-bold leading-tight">{p.title}</h2>
-        {p.role && <p className="mb-4 text-sm text-muted-foreground">{p.role}</p>}
+      <div className="px-4 pb-12 pt-2">
+        <CampaignHero p={p}/>
+        {p.images.length > 0 && <div className="mb-5"><ProjectGallery project={p}/></div>}
         <StoryText project={p}/>
       </div>
     </IOSPage>
