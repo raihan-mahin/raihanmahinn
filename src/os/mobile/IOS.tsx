@@ -124,6 +124,16 @@ const portfolioMotion = `
 .mahin-card[data-open=true] {border-color:rgba(129,140,248,.55);box-shadow:0 8px 24px rgba(30,41,99,.15)}
 .mahin-card > button,.mahin-filter button {transition:background-color .22s,transform .19s,color .22s,border-color .22s}
 .mahin-card > button:active,.mahin-filter button:active {transform:scale(.985)}
+
+@keyframes playbook-card-in{0%{opacity:0;transform:translateY(22px) translateX(var(--slide,14px)) scale(.96)}65%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:none}}
+@keyframes playbook-example-in{0%{opacity:0;transform:translateY(12px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes playbook-icon-in{0%{transform:rotate(-12deg) scale(.8)}65%{transform:rotate(5deg) scale(1.1)}100%{transform:none}}
+.mahin-playbook-card{--slide:14px;animation:playbook-card-in .7s cubic-bezier(.18,.85,.25,1) both;animation-delay:calc(var(--play-i,0)*75ms)}
+.mahin-playbook-card:nth-child(even){--slide:-14px}.mahin-playbook-card>button>span:first-child{animation:playbook-icon-in .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--play-i,0)*75ms + 120ms)}
+.mahin-playbook-card[data-open=true] .mahin-playbook-principle{animation:playbook-example-in .5s .06s ease both}.mahin-playbook-card[data-open=true] .mahin-playbook-example{animation:playbook-example-in .6s .14s cubic-bezier(.16,1,.3,1) both}
+.mahin-playbook-card[data-open=true]{border-color:rgba(251,146,60,.65);box-shadow:0 8px 24px rgba(251,146,60,.09)}
+@media(prefers-reduced-motion:reduce){.mahin-playbook-card,.mahin-playbook-card>button>span:first-child,.mahin-playbook-card[data-open=true] .mahin-playbook-principle,.mahin-playbook-card[data-open=true] .mahin-playbook-example{animation:none}}
+
 .mahin-disclosure {display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .34s cubic-bezier(.16,1,.3,1),opacity .24s ease}
 .mahin-disclosure > div {min-height:0;overflow:hidden}
 .mahin-disclosure[data-open=true] {grid-template-rows:1fr;opacity:1}
@@ -236,9 +246,9 @@ function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; on
           {["All","Research","Strategy","Creative","Execution","Learning"].map(group => <button key={group} type="button" aria-pressed={filter === group} onClick={() => { setFilter(group); setExpanded(null); }} className={cn("shrink-0 rounded-full border px-3 py-2 text-xs font-medium", filter === group ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>{group}</button>)}
         </div>
         <div key={filter} className="space-y-3">
-          {plays.filter(play => filter === "All" || play[1] === filter).map(([title, group, principle, example]) => <article key={title} data-open={expanded === title} className="mahin-card overflow-hidden rounded-2xl border border-border bg-card">
+          {plays.filter(play => filter === "All" || play[1] === filter).map(([title, group, principle, example], index) => <article key={title} data-open={expanded === title} className="mahin-card mahin-playbook-card overflow-hidden rounded-2xl border border-border bg-card" style={{animationDelay:Math.min(index,6)*75+"ms"}}>
             <button type="button" aria-expanded={expanded === title} onClick={() => toggle(title)} className="flex w-full items-center gap-3 p-4 text-left"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-400"><BookOpen size={20} /></span><span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group}</span><strong className="mt-1 block text-base leading-tight">{title}</strong></span><ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === title && "rotate-90")} /></button>
-            <div className="mahin-disclosure" data-open={expanded === title} aria-hidden={expanded !== title}><div><div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed"><p>{principle}</p><div className="rounded-xl bg-muted p-3"><p className="mb-1 text-xs font-semibold text-muted-foreground">In practice</p><p>{example}</p></div></div></div></div>
+            <div className="mahin-disclosure" data-open={expanded === title} aria-hidden={expanded !== title}><div><div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed"><p className="mahin-playbook-principle">{principle}</p><div className="mahin-playbook-example rounded-xl bg-muted p-3"><p className="mb-1 text-xs font-semibold text-muted-foreground">In practice</p><p>{example}</p></div></div></div></div>
           </article>)}
         </div>
       </>}
