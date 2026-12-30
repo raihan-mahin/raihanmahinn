@@ -1,6 +1,7 @@
 export { IOSNotes } from "./IOSNotes";
 export { IOSFiles } from "./IOSFiles";
 import { Button } from "@/components/ui/button";
+import { legendLogo } from "@/data/personalAssets";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { CampaignDestination, ProjectGallery, StoryText } from "../ProjectStory";
 import { ProjectCover, coverFrame } from "../ProjectCover";
@@ -103,6 +104,7 @@ function ProjectDetail({ p, back, onBack }: { p: Project; back: string; onBack: 
     <IOSPage title="" backLabel={back} onBack={onBack} large={false} photos>
       <div className="px-4 pb-12 pt-2">
         <CampaignHero p={p}/>
+        {p.id === "legend" && <div className="relative mb-5 aspect-[3/1] overflow-hidden rounded-xl bg-white"><img src={legendLogo} alt="Legend International School logo" className="absolute left-0 top-1/2 w-full -translate-y-1/2"/></div>}
         {p.id !== "pureit-transition" && p.images.length > 0 && <div className="mb-5"><ProjectGallery project={p}/></div>}
         <StoryText project={p}/>
       </div>
