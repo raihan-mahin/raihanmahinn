@@ -4,13 +4,14 @@ import { cn } from "@/lib/utils";
 import { experience, workProjects, awards, agencyBrands, behanceWorks, notes } from "@/data/portfolio";
 import { useOS } from "../store";
 import { BrandStrip } from "../BrandLogo";
+import { legendLogo } from "@/data/personalAssets";
 import type { AppId } from "../apps-registry";
 
-type Entry = { id: string; name: string; kind: string; meta: string; detail: string; open: [AppId, string?]; brands?: string[] };
+type Entry = { id: string; name: string; kind: string; meta: string; detail: string; open: [AppId, string?]; brands?: string[]; logo?: string };
 const sections: { key: string; icon: typeof Folder; items: Entry[] }[] = [
   { key: "Documents", icon: Folder, items: [{ id: "resume-folder", name: "Resume", kind: "Folder", meta: "1 PDF", detail: "Public résumé", open: ["preview"] }] },
   { key: "Resume", icon: FileText, items: [{ id: "resume-pdf", name: "Raihan-Mahin-Resume.pdf", kind: "PDF", meta: "Nov 2026", detail: "Sanitized public résumé", open: ["preview"] }] },
-  { key: "Experience", icon: Briefcase, items: experience.map((e) => ({ id: e.id, name: `${e.role} — ${e.org}`, kind: e.type, meta: e.period, detail: e.bullets.join(" "), open: ["notes", "experience"], ...(e.clients ? { brands: e.clients } : {}) })) },
+  { key: "Experience", icon: Briefcase, items: experience.map((e) => ({ id: e.id, name: e.id === "bizlearner" ? "BizLearner – Marketing — Unilever Bangladesh" : `${e.role} — ${e.org}`, logo: e.id === "bizlearner" ? "/media/logos/unilever.jpg" : e.id === "legend" ? legendLogo : e.id === "x-agency" ? "https://images.contactout.com/companies/8ad515ca2c0de861a9d8fef2ef6be4db" : undefined, kind: e.type, meta: e.period, detail: e.bullets.join(" "), open: ["notes", "experience"], ...(e.clients ? { brands: e.clients } : {}) })) },
   { key: "Projects", icon: FolderOpen, items: workProjects.filter((p) => !p.id.startsWith("award-") && !p.id.startsWith("bh-")).map((p) => ({ id: p.id, name: p.title, kind: "Project", meta: p.subtitle, detail: p.summary ?? "", open: ["photos", p.id] })) },
   { key: "Brand Campaigns", icon: Megaphone, items: [
     ...agencyBrands.map((b) => ({ id: b.id, name: `${b.brand} — agency workstream`, kind: "Current work", meta: "Co-Founder", detail: b.description, open: ["photos", `agency-${b.id}`] as [AppId, string] })),
@@ -53,7 +54,7 @@ export function Finder() {
                 <thead><tr className="text-left text-[11px] text-muted-foreground"><th className="px-2 py-1 font-semibold">Name</th><th className="hidden px-2 font-semibold sm:table-cell">Kind</th><th className="hidden px-2 font-semibold lg:table-cell">Info</th></tr></thead>
                 <tbody>{s.items.map((it, i) => (
                   <tr key={it.id} onClick={() => setSel(it.id)} onDoubleClick={() => openEntry(it)} className={cn("cursor-default", sel === it.id ? "bg-primary text-primary-foreground" : i % 2 ? "bg-secondary/40" : "")}>
-                    <td className="flex items-center gap-2 rounded-l-md px-2 py-1.5">{it.kind === "Folder" ? <Folder size={16}/> : <FileText size={16} className="shrink-0 opacity-70"/>}<span className="truncate">{it.name}</span></td>
+                    <td className="flex items-center gap-2 rounded-l-md px-2 py-1.5">{it.logo ? <span className="grid size-6 shrink-0 place-items-center overflow-hidden rounded bg-white"><img src={it.logo} alt="" className="size-full object-contain" style={it.id==="legend"?{transform:"scale(3.05)",transformOrigin:"17.5% 50%",position:"relative",left:"32.5%"}:undefined} /></span> : it.kind === "Folder" ? <Folder size={16}/> : <FileText size={16} className="shrink-0 opacity-70"/>}<span className="truncate">{it.name}</span></td>
                     <td className="hidden whitespace-nowrap px-2 sm:table-cell">{it.kind}</td><td className="hidden whitespace-nowrap rounded-r-md px-2 lg:table-cell">{it.meta}</td>
                   </tr>))}</tbody>
               </table>
@@ -69,11 +70,11 @@ export function Finder() {
           </div>
           {cur && (
             <aside className="hidden w-60 shrink-0 overflow-auto border-l border-border p-4 lg:block">
-              <Folder size={48} className="fill-primary/30 text-primary" />
+              {cur.logo ? <img src={cur.logo} alt={cur.name+" logo"} className="h-14 w-24 rounded bg-white object-contain"/> : <Folder size={48} className="fill-primary/30 text-primary" />}
               <h3 className="mt-2 text-sm font-bold leading-snug">{cur.name}</h3>
               <p className="text-xs text-muted-foreground">{cur.kind} · {cur.meta}</p>
               <p className="mt-3 text-xs leading-relaxed">{cur.detail}</p>
-              {cur.brands && <BrandStrip className="mt-3" label="Brands" names={cur.brands} />}
+              {cur.brands && <BrandStrip className="mt-3" label={cur.id==="x-agency"?"Client accounts":"Brands"} names={cur.brands} />}
               <button onClick={() => openEntry(cur)} className="mt-4 w-full rounded-md bg-primary py-1.5 text-xs font-semibold text-primary-foreground">Open</button>
             </aside>
           )}

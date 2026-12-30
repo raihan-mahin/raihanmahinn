@@ -225,7 +225,7 @@ function DistrictJourney(){
 
 
 
-export function TravelMap({ onBack }: {onBack: () => void}) {
+export function TravelMap({ onBack, desktop = false }: {onBack: () => void; desktop?:boolean}) {
   const [assets,setAssets] = useState<Record<string,string>>({});
   const [assetError,setAssetError] = useState(false);
 
@@ -241,10 +241,11 @@ export function TravelMap({ onBack }: {onBack: () => void}) {
   const touch=useRef<number|null>(null);
   const step=(delta:number)=>setSelected(i=>i===null?null:(i+delta+places.length)%places.length);
 
-  return <IOSPage title="Map" backLabel="Home" onBack={onBack}>
+  const content = <>
     <style>{"@keyframes travel-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}} @keyframes travel-pulse{0%{opacity:.75;transform:scale(.95)}100%{opacity:0;transform:scale(1.5)}} .travel-enter{animation:travel-rise .55s cubic-bezier(.16,1,.3,1) both} .travel-photo{transition:transform .22s cubic-bezier(.16,1,.3,1),box-shadow .22s}.travel-photo:active{transform:scale(.97)} @media(prefers-reduced-motion:reduce){.travel-enter{animation:none}.travel-photo{transition:none}}"}</style>
+    <div className={desktop ? "grid min-w-0 grid-cols-[minmax(0,410px)_minmax(0,1fr)] items-start gap-5" : ""}>
     <DistrictJourney/>
-    <div className="mx-4 mb-12 mt-8 space-y-5">
+    <div className={desktop ? "mb-6 min-w-0 space-y-5" : "mx-4 mb-12 mt-8 space-y-5"}>
       <section aria-label="Travel photo gallery">
         <div className="flex items-center justify-between gap-3"><h3 className="text-xl font-bold">Travel memories</h3><span className="text-xs font-medium text-muted-foreground">{places.length} destinations</span></div>
         <p className="mt-1 text-sm text-muted-foreground">Tap a destination to open its Instagram highlight. Preview photos are available separately.</p>{assetError&&<p className="mt-2 text-xs text-muted-foreground">Some preview photos are unavailable; story links still work.</p>}
@@ -253,8 +254,10 @@ export function TravelMap({ onBack }: {onBack: () => void}) {
         {!places.some(p=>p.name.toLowerCase().includes(query.toLowerCase()))&&<p className="py-8 text-center text-sm text-muted-foreground">No matching destination.</p>}
       </section>
     </div>
+    </div>
     <Dialog open={selected!==null} onOpenChange={open=>{if(!open)setSelected(null)}}><DialogContent className="native-dark z-[9500] w-[calc(100vw-24px)] max-w-2xl overflow-hidden p-3" onKeyDown={e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)}}>
       {selected!==null&&<><DialogTitle>{places[selected].name}</DialogTitle><DialogDescription>Travel story · {selected+1} of {places.length}</DialogDescription><a href={storyUrl(selected)} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-teal-400">Open Instagram highlight <ExternalLink size={13}/></a><img key={selected} src={assets[places[selected].file]} alt={places[selected].name} className="travel-enter mx-auto max-h-[65dvh] w-full rounded-xl object-contain" onTouchStart={e=>touch.current=e.touches[0]?.clientX??null} onTouchEnd={e=>{const x=e.changedTouches[0]?.clientX;if(x!==undefined&&touch.current!==null&&Math.abs(x-touch.current)>50)step(x<touch.current?1:-1);touch.current=null}}/><div className="flex items-center justify-between"><Button variant="secondary" size="icon" aria-label="Previous destination" onClick={()=>step(-1)}><ChevronLeft/></Button><span className="text-xs text-muted-foreground">{selected+1} / {places.length}</span><Button variant="secondary" size="icon" aria-label="Next destination" onClick={()=>step(1)}><ChevronRight/></Button></div></>}
     </DialogContent></Dialog>
-  </IOSPage>;
+  </>;
+  return desktop ? <div className="h-full overflow-auto p-5"><div className="mx-auto max-w-5xl">{content}</div></div> : <IOSPage title="Map" backLabel="Home" onBack={onBack}>{content}</IOSPage>;
 }

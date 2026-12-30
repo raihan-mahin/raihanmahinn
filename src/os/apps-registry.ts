@@ -1,6 +1,6 @@
-import { Folder, StickyNote, MessageCircle, Images, FileText, Terminal, Settings, CalendarDays, Trash2, Music, LayoutGrid, Briefcase, Trophy, Clapperboard, type LucideIcon } from "lucide-react";
+import { Folder, StickyNote, MessageCircle, Images, FileText, Terminal, Settings, CalendarDays, Trash2, Music, LayoutGrid, Briefcase, Trophy, Clapperboard, MapPinned, BookOpen, type LucideIcon } from "lucide-react";
 
-export type AppId = "finder" | "notes" | "messages" | "photos" | "preview" | "terminal" | "settings" | "calendar" | "music" | "trash" | "launchpad" | "recruiter" | "awards" | "brands";
+export type AppId = "finder" | "notes" | "messages" | "photos" | "preview" | "terminal" | "settings" | "calendar" | "music" | "trash" | "launchpad" | "recruiter" | "awards" | "brands" | "map" | "playbook";
 
 export type AppMeta = { id: AppId; name: string; mobileName?: string; icon: LucideIcon; tile: string; w: number; h: number };
 
@@ -19,6 +19,8 @@ export const APPS: Record<AppId, AppMeta> = {
   recruiter: { id: "recruiter", name: "Recruiter Overview", mobileName: "Quick View", icon: Briefcase, tile: "ic-recruiter", w: 720, h: 600 },
   awards: { id: "awards", name: "Awards", icon: Trophy, tile: "ic-awards", w: 980, h: 640 },
   brands: { id: "brands", name: "Agency Work", mobileName: "Agency", icon: Clapperboard, tile: "ic-brands", w: 980, h: 640 },
+  map: { id: "map", name: "Map", icon: MapPinned, tile: "ic-finder", w: 940, h: 740 },
+  playbook: { id: "playbook", name: "Playbook", icon: BookOpen, tile: "ic-notes", w: 760, h: 640 },
 };
 
 export const DOCK: AppId[] = ["finder", "launchpad", "notes", "messages", "photos", "music", "calendar", "preview", "terminal", "settings", "trash"];

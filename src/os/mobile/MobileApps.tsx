@@ -113,7 +113,7 @@ function ProjectDetail({ p, back, onBack }: { p: Project; back: string; onBack: 
 }
 
 
-const experienceEvents: Project[] = [
+export const experienceEvents: Project[] = [
   {
     "id": "event-bizsphere-judge",
     "title": "BizSphere 1.0",
@@ -206,7 +206,7 @@ function AwardOverview({ items, onOpen }: { items: Project[]; onOpen: (id: strin
 }
 
 type CreativeImage = { src: string; title: string; fallback?: string; link?: string };
-function CreativeGallery({ ids }: { ids: string[] }) {
+export function CreativeGallery({ ids, desktop = false }: { ids: string[]; desktop?: boolean }) {
   const [selected, setSelected] = useState<CreativeImage | null>(null);
   const victory: CreativeImage[] = [
     { title: "Lifebuoy · Victory Day", src: "/media/xyz-agency/lifebuoy-victory-day.webp" },
@@ -221,7 +221,7 @@ function CreativeGallery({ ids }: { ids: string[] }) {
     if (image.fallback && !e.currentTarget.src.endsWith(image.fallback)) e.currentTarget.src = image.fallback;
   };
   return <section aria-label="Campaigns and creative artwork" className="pb-4">
-    <div className="grid grid-cols-2 items-start gap-x-2.5 gap-y-3">
+    <div className={desktop ? "grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] items-start gap-4" : "grid grid-cols-2 items-start gap-x-2.5 gap-y-3"}>
       {images.map(image => <button key={image.src} type="button" aria-label={"View " + image.title} className="block min-w-0 overflow-hidden rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary active:opacity-80" onClick={() => setSelected(image)}>
         <img src={image.src} alt={image.title} loading={victory.some(v => v.src === image.src) ? "eager" : "lazy"} decoding="async" onError={e => fallback(e, image)} className="block h-auto w-full object-contain"/>
       </button>)}
