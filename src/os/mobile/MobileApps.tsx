@@ -145,7 +145,7 @@ export function IOSPhotos({ onHome, initial, initialAlbum, initialPid }: { onHom
   const collections = (entries: { id: string; title: string; ids: string[]; cover?: string | undefined; coverStyle?: PhotoRoot["coverStyle"]; gradient?: PhotoRoot["gradient"] }[], open: (id: string) => void) => <div className="grid grid-cols-2 gap-x-3 gap-y-7">{entries.map(x => {
     return <Button key={x.id} variant="ghost" className="photos-item h-auto min-w-0 flex-col items-stretch justify-start gap-0 whitespace-normal p-0 text-left" onClick={() => open(x.id)}><div className={`${collectionFrame(x)} overflow-hidden rounded-[12px]`}><CollectionCover collection={x}/></div><p className="mt-2 text-[15px] font-semibold leading-snug">{x.title}</p><p className="mt-1 text-[13px] text-muted-foreground">{x.ids.length} {x.ids.length === 1 ? "item" : "items"}</p></Button>;
   })}</div>;
-  const awardItems = albumItems(awards.map(x => `award-${x.id}`));
+  const awardItems = [...albumItems(awards.map(x => `award-${x.id}`))].sort((a,b) => Number(/admaker bangladesh/i.test(b.title)) - Number(/admaker bangladesh/i.test(a.title)));
   const source = root === "Awards & Achievements" ? awardItems : workProjects;
   const results = source.filter(x => `${x.title} ${x.subtitle} ${x.summary ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   return <div className="native-dark photos-native absolute inset-0">
