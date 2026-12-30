@@ -153,7 +153,8 @@ function IOSHome() {
               <div className="mt-2 grid grid-cols-3 gap-1.5"><Button className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" onClick={() => os.open("recruiter")}>Quick View</Button><Button variant="secondary" className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" onClick={() => os.open("preview")}>Resume</Button><Button variant="secondary" className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" asChild><a href={"mailto:" + profile.email}>Email</a></Button></div>
             </section>
             <section className="mx-4 grid shrink-0 grid-cols-2 items-stretch gap-2.5" aria-label="Career and project widgets">
-              <button type="button" aria-label="Work — view career experience" onClick={() => setPortfolioApp("work")} className="home-profile flex min-w-0 flex-col rounded-[20px] p-2.5 text-left text-chrome-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
+              <div className="flex min-w-0 flex-col gap-1">
+              <button type="button" aria-label="Work — view career experience" onClick={() => setPortfolioApp("work")} className="home-profile flex min-w-0 flex-1 flex-col rounded-[20px] p-2.5 text-left text-chrome-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
                 <span className="flex items-center justify-between gap-1 text-[15px] font-bold"><span className="flex items-center gap-1.5"><BriefcaseBusiness size={15} />Work</span><ChevronRight size={15} className="shrink-0 opacity-60" /></span>
                 <span className="mt-2 flex flex-1 flex-col justify-center gap-1.5">
                   {[
@@ -167,11 +168,16 @@ function IOSHome() {
                 </span>
                 <span className="mt-1.5 text-[10px] font-medium opacity-75">View experience →</span>
               </button>
-              <button type="button" aria-label="Projects — explore portfolio collections" onClick={() => os.open("photos")} className="flex min-w-0 flex-col rounded-[20px] bg-sticky p-2.5 text-left text-sticky-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
-                <span className="flex items-center justify-between gap-1 text-[15px] font-bold">Projects <ChevronRight size={15} className="shrink-0 opacity-60" /></span>
+              <span className="text-center text-[12px] font-medium text-chrome-foreground text-shadow-soft">Work</span>
+              </div>
+              <div className="flex min-w-0 flex-col gap-1">
+              <button type="button" aria-label="Projects — explore portfolio collections" onClick={() => os.open("photos")} className="flex min-w-0 flex-1 flex-col rounded-[20px] bg-sticky p-2.5 text-left text-sticky-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
+                <span className="flex items-center justify-between gap-1 text-[15px] font-bold">Start here <ChevronRight size={15} className="shrink-0 opacity-60" /></span>
                 <span className="mt-1.5 flex flex-1 flex-col justify-center gap-1.5">{highlights.map(h => <span key={h.value} className="flex items-baseline gap-1.5 text-[12px] leading-tight"><strong className="shrink-0 text-[23px] font-bold tracking-tight">{h.value}</strong><span>{h.value === "7" ? "national podiums" : h.label}</span></span>)}</span>
                 <span className="mt-1.5 text-[10px] font-bold">Explore projects →</span>
               </button>
+              <span className="text-center text-[12px] font-medium text-chrome-foreground text-shadow-soft">Project</span>
+              </div>
             </section>
             <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar"), "awards"]} onPortfolio={setPortfolioApp} />
           </div>
