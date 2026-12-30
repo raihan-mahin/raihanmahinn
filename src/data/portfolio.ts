@@ -83,12 +83,329 @@ export const agencyBrands: AgencyBrand[] = [
 ];
 
 export type Award = { id: string; rank: string; title: string; organizer: string; year: string; focus: string; detail: string; scale?: string; images: string[]; link?: string; team?: string; pendingImages?: string[]; caseBrands?: string[]; captions?: string[] };
+export type AwardCaseStudy = { title: string; color: string; accent: string; description: string; metrics: { value: string; label: string }[]; highlights: { title: string; body: string }[]; skills: string[]; note?: string };
+
+const awardCaseStudies: Record<string, AwardCaseStudy> = {
+  "nexus": {
+    "title": "NCC Star — Reimagining Youth Banking",
+    "color": "#24499c",
+    "accent": "#79ccff",
+    "description": "Co-developed a digital-first youth banking strategy for NCC Bank, transforming traditional banking into an accessible and lifestyle-oriented experience for young consumers.",
+    "metrics": [
+      {
+        "value": "73",
+        "label": "Young consumers consulted"
+      },
+      {
+        "value": "27",
+        "label": "Participants tested the interface"
+      },
+      {
+        "value": "25",
+        "label": "Preferred the redesigned experience"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "Research & validation",
+        "body": "Conducted surveys, focus groups and direct conversations with 73 young people. Of 27 participants who tested the proposed interface, 25 preferred it."
+      },
+      {
+        "title": "Product experience",
+        "body": "Designed simplified transactions, digital onboarding, student financing, tuition payments, split payments, savings and personalized rewards."
+      },
+      {
+        "title": "Go-to-market",
+        "body": "Developed campus activations, lifestyle partnerships and a phased customer acquisition and retention strategy."
+      }
+    ],
+    "skills": [
+      "Consumer Research",
+      "Product Strategy",
+      "UX Strategy",
+      "Go-to-Market Strategy"
+    ]
+  },
+  "hult": {
+    "title": "CupKhai — Sustainable Edible Packaging",
+    "color": "#176c54",
+    "accent": "#8af0bf",
+    "description": "As part of Team Marketman, co-developed a sustainable business model for affordable edible beverage packaging, combining environmental responsibility with commercial feasibility.",
+    "metrics": [
+      {
+        "value": "11 / 12",
+        "label": "Tea stall owners expressed interest"
+      },
+      {
+        "value": "42–45%",
+        "label": "Projected gross margin"
+      },
+      {
+        "value": "5 years",
+        "label": "Business expansion roadmap"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "Market validation",
+        "body": "Conducted primary research with potential consumers and business owners to assess demand for affordable edible beverage packaging."
+      },
+      {
+        "title": "Product & operations",
+        "body": "Developed product variations, pricing, manufacturing feasibility and supply chain considerations."
+      },
+      {
+        "title": "Commercial strategy",
+        "body": "Created a B2B acquisition strategy for cafés, universities and corporate events, modelled projected margins and planned five-year expansion."
+      }
+    ],
+    "skills": [
+      "Business Modelling",
+      "Financial Planning",
+      "Sustainable Innovation",
+      "B2B Strategy"
+    ]
+  },
+  "bizmetrics": {
+    "title": "JUST MEN — Building a Male Grooming Ecosystem",
+    "color": "#174b73",
+    "accent": "#65e1dc",
+    "description": "Co-developed a technology-enabled male grooming brand under Naturon by identifying unmet consumer needs and translating them into product innovation, personalized digital experiences and an integrated marketing strategy.",
+    "metrics": [
+      {
+        "value": "67",
+        "label": "Men consulted"
+      },
+      {
+        "value": "81%",
+        "label": "Preferred convenient solutions"
+      },
+      {
+        "value": "2",
+        "label": "Core product concepts"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "Consumer insight",
+        "body": "Research identified a need for simple, effective grooming and instant refreshment outside the home."
+      },
+      {
+        "title": "Product innovation",
+        "body": "Proposed an all-in-one face wash and portable waterless face spray, with refill options, packaging and pricing strategy."
+      },
+      {
+        "title": "Digital experience",
+        "body": "Developed an AI-powered skin analysis and personalized progress-tracking concept to encourage consistent routines."
+      },
+      {
+        "title": "Integrated launch",
+        "body": "Designed consumer touchpoints across campuses, gyms, offices, salons and transit locations, alongside retail distribution and retention plans."
+      },
+      {
+        "title": "Commercial feasibility",
+        "body": "Modelled financial feasibility and a phased roadmap for long-term category expansion."
+      }
+    ],
+    "skills": [
+      "FMCG Innovation",
+      "Brand Development",
+      "AI Integration",
+      "Consumer Psychology",
+      "Integrated Marketing"
+    ]
+  },
+  "admaker": {
+    "title": "EBL Skybanking — Money That Moves With You",
+    "color": "#184b9f",
+    "accent": "#87caff",
+    "description": "Co-developed a consumer-centric digital banking transformation strategy for EBL Skybanking, repositioning banking from a necessity-driven service into an everyday financial companion.",
+    "metrics": [
+      {
+        "value": "64",
+        "label": "Research participants"
+      },
+      {
+        "value": "5",
+        "label": "Product innovation pillars"
+      },
+      {
+        "value": "৳18 Cr",
+        "label": "Proposed campaign budget"
+      },
+      {
+        "value": "300k",
+        "label": "Projected acquired users"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "Behavioral barriers",
+        "body": "Consulted 52 app users and 12 potential customers to understand mobile banking adoption and everyday payment habits."
+      },
+      {
+        "title": "Product experience",
+        "body": "Proposed AI-assisted financial management, NFC payments, group savings, accessibility features and simplified account services."
+      },
+      {
+        "title": "360-degree communication",
+        "body": "Developed a communication strategy across digital, outdoor, campus and in-app channels."
+      },
+      {
+        "title": "Growth roadmap",
+        "body": "Designed a two-year acquisition and retention strategy with a modelled target of 300,000 acquired users."
+      }
+    ],
+    "skills": [
+      "Digital Transformation",
+      "Customer Experience",
+      "Integrated Communication",
+      "Marketing Analytics"
+    ]
+  },
+  "marxcellence": {
+    "title": "Dhaka Bank Spark — Follow Your Spark",
+    "color": "#6939a4",
+    "accent": "#e2b1ff",
+    "description": "Co-developed a youth-focused brand repositioning and customer journey strategy for Dhaka Bank’s Spark prepaid card, addressing awareness barriers, complicated onboarding and low habitual usage.",
+    "metrics": [
+      {
+        "value": "61",
+        "label": "Young consumers consulted"
+      },
+      {
+        "value": "83%",
+        "label": "Unaware of Spark in survey"
+      },
+      {
+        "value": "3 min",
+        "label": "Proposed application time"
+      },
+      {
+        "value": "৳25 lakh",
+        "label": "Proposed campaign budget"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "Repositioning",
+        "body": "Developed a distinct youth-oriented brand identity and benefit-led communication."
+      },
+      {
+        "title": "Conversion journey",
+        "body": "Proposed a simplified three-document, three-minute application journey, personalized notifications and referral incentives."
+      },
+      {
+        "title": "Campus and digital growth",
+        "body": "Designed campus ambassadors, institutional partnerships and a four-month digital campaign."
+      },
+      {
+        "title": "Semifinal — Vatika Naturals",
+        "body": "Developed a behavior-change strategy for Vatika’s 20-minute hair-oiling proposition, addressing skepticism through education, product trials, sampling and retail communication."
+      }
+    ],
+    "skills": [
+      "Brand Repositioning",
+      "Behavioral Marketing",
+      "Customer Journey",
+      "FMCG Strategy",
+      "Digital Marketing"
+    ]
+  },
+  "innovade": {
+    "title": "Novoair — From Domestic Strength to Regional Impact",
+    "color": "#265b74",
+    "accent": "#9be5ff",
+    "description": "Co-developed an international market expansion strategy for Novoair, evaluating regional opportunities and balancing market potential, operational feasibility, financial performance and business risk.",
+    "metrics": [
+      {
+        "value": "$86.8M",
+        "label": "Projected revenue"
+      },
+      {
+        "value": "$9.5M",
+        "label": "Projected EBIT"
+      },
+      {
+        "value": "~11%",
+        "label": "Projected operating margin"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "Market selection",
+        "body": "Evaluated Malaysia, Thailand and Sri Lanka using PESTEL, CAGE and OLI frameworks, analyzing tourism, employment, education and medical travel segments."
+      },
+      {
+        "title": "Market entry",
+        "body": "Proposed direct expansion into Kuala Lumpur alongside a strategic airline alliance for Bangkok."
+      },
+      {
+        "title": "Financial feasibility",
+        "body": "Modelled financial projections, risk mitigation and a three-year expansion roadmap."
+      }
+    ],
+    "skills": [
+      "International Business",
+      "Market Entry Strategy",
+      "Financial Modelling",
+      "Risk Analysis"
+    ],
+    "note": "Based on the verified semifinal submission; the team-authored final was not available for review."
+  },
+  "brandaid": {
+    "title": "ZenFresh — Turning Freshness into a Daily Reset",
+    "color": "#8b4a18",
+    "accent": "#ffdb91",
+    "description": "Co-developed a consumer-driven FMCG growth strategy for ZenFresh toothpaste, repositioning functional freshness into an emotional daily ritual associated with confidence, readiness and new beginnings.",
+    "metrics": [
+      {
+        "value": "58",
+        "label": "Research participants"
+      },
+      {
+        "value": "৳2.54 Cr",
+        "label": "Proposed marketing investment"
+      },
+      {
+        "value": "5.34x",
+        "label": "Projected ROMI"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "Consumer insight & positioning",
+        "body": "Identified gaps in differentiation, consumer recall and retail availability. Proposed the positioning: Others sell freshness. We own a fresh start."
+      },
+      {
+        "title": "SKU strategy",
+        "body": "Designed SKU expansion, affordable sachets and portable packaging."
+      },
+      {
+        "title": "Trade strategy",
+        "body": "Developed general trade, modern trade and e-commerce distribution, retailer incentives and in-store visibility."
+      },
+      {
+        "title": "Experiential marketing",
+        "body": "Proposed mirror placements, campus activations, pop culture partnerships and habit-building initiatives backed by commercial projections."
+      }
+    ],
+    "skills": [
+      "FMCG Brand Strategy",
+      "Trade Marketing",
+      "SKU Planning",
+      "Distribution Strategy",
+      "Experiential Marketing"
+    ]
+  }
+};
+
 export const awards: Award[] = [
   { id: "bizmetrics", rank: "Champion", title: "BizMetrics 2026", organizer: "Beyond The Metrics / Islamic University of Technology", year: "2026", focus: "GTM for a new product concept", detail: "Could a baby lotion moisturise skin and help protect against mosquitoes? That was the idea we pitched in Round 2, with a DEET-free formula. In the finale, we presented a full plan for bringing a new product concept to market. The competition taught me to ask what makes a product worth choosing, then build a launch plan around that answer.", team: "Arctic Wolves", link: "https://www.linkedin.com/feed/update/urn:li:activity:7421168154850144257/", pendingImages: ["/media/awards/bizmetrics-2026-champion-group-stage.jpg"], images: ["/media/awards/bizmetrics-2026-champion-group-stage.jpg"] },
   { id: "nexus", caseBrands: ["Polar", "NCC Bank"], rank: "Champion", title: "Nexus 2025", organizer: "KUET Business Club", year: "2025", focus: "Strategic cases — Polar & NCC Bank", detail: "We took on briefs for Polar and NCC Bank across three rounds. In the finale, we pitched NCC Star, a digital banking offer designed to make account opening and everyday payments easier for students.", team: "Arctic Wolves", link: "https://www.linkedin.com/feed/update/urn:li:activity:7405617576900325377/", pendingImages: ["/media/awards/nexus-2025-champion-group-stage.jpg"], images: ["/media/awards/nexus-2025-champion-group-stage.jpg"] },
-  { id: "hult", rank: "Champion", title: "Hult Prize at NSU 2026", organizer: "NSU YEF", year: "2026", focus: "SDG-aligned concept & full GTM", detail: "We pitched an edible, biodegradable cup as an alternative to single-use cups. As CFO on the finale team, I helped work through what it would take to produce, price and bring the idea to market.", team: "Marketman", pendingImages: ["/media/awards/hult-prize-nsu-2026-champion-group-stage.jpg"], images: ["/media/awards/hult-prize-nsu-2026-champion-group-stage.jpg"] },
+  { id: "hult", rank: "Champion", title: "Hult Prize at NSU 2026", organizer: "NSU YEF", year: "2026", focus: "SDG-aligned concept & full GTM", detail: "We pitched an edible, biodegradable cup as an alternative to single-use cups. As part of Team Marketman, I helped work through what it would take to produce, price and bring the idea to market.", team: "Marketman", pendingImages: ["/media/awards/hult-prize-nsu-2026-champion-group-stage.jpg"], images: ["/media/awards/hult-prize-nsu-2026-champion-group-stage.jpg"] },
   { id: "admaker", caseBrands: ["Maya", "EBL"], rank: "1st Runner-Up", title: "Admaker Bangladesh 2026", organizer: "NSU YES!", year: "2026", focus: "Marketing strategy & OVC — Maya + EBL", detail: "Three rounds took us from trust in Islamic banking to hesitation around facial oils. For Maya, we built the idea around a simpler skincare routine. In the finale, we turned a familiar problem, splitting the bill, into a comedy series and event concept for EBL Sky Banking.", scale: "1000+ teams", team: "Arc Crew", link: "https://www.linkedin.com/feed/update/urn:li:activity:7492578751315116032/", pendingImages: ["/media/awards/admaker-2026-runner-up-solo-award.jpg", "/media/awards/admaker-2026-runner-up-group-stage.jpg"], images: ["/media/awards/admaker-2026-runner-up-solo-award.jpg", "/media/awards/admaker-2026-runner-up-group-stage.jpg"] },
-  { id: "marxcellence", caseBrands: ["Vertika", "Dhaka Bank"], rank: "1st Runner-Up", title: "Marxcellence 2026", organizer: "NSU MIBC", year: "2026", focus: "Brand strategy & OVC — Vertika + Dhaka Bank", detail: "We developed brand strategies and online video commercials for Vertika and Dhaka Bank. The work pushed us to turn each strategy into a story that could hold up on screen.", team: "Arc Crew", pendingImages: ["/media/awards/marxcellence-2026-runner-up-solo-stage.jpg", "/media/awards/marxcellence-2026-runner-up-seated-trophy.jpg", "/media/awards/marxcellence-2026-runner-up-group-candid.jpg"], images: ["/media/awards/marxcellence-2026-runner-up-solo-stage.jpg", "/media/awards/marxcellence-2026-runner-up-seated-trophy.jpg", "/media/awards/marxcellence-2026-runner-up-group-candid.jpg"], link: "https://www.linkedin.com/posts/raihanmahin_first-runner-up-marxcellence-two-competitions-activity-7496950896132521984-LnjI" },
+  { id: "marxcellence", caseBrands: ["Vatika", "Dhaka Bank"], rank: "1st Runner-Up", title: "Marxcellence 2026", organizer: "NSU MIBC", year: "2026", focus: "Brand strategy & OVC — Vatika + Dhaka Bank", detail: "We developed brand strategies and online video commercials for Vatika and Dhaka Bank. The work pushed us to turn each strategy into a story that could hold up on screen.", team: "Arc Crew", pendingImages: ["/media/awards/marxcellence-2026-runner-up-solo-stage.jpg", "/media/awards/marxcellence-2026-runner-up-seated-trophy.jpg", "/media/awards/marxcellence-2026-runner-up-group-candid.jpg"], images: ["/media/awards/marxcellence-2026-runner-up-solo-stage.jpg", "/media/awards/marxcellence-2026-runner-up-seated-trophy.jpg", "/media/awards/marxcellence-2026-runner-up-group-candid.jpg"], link: "https://www.linkedin.com/posts/raihanmahin_first-runner-up-marxcellence-two-competitions-activity-7496950896132521984-LnjI" },
   { id: "innovade", caseBrands: ["NOVOAIR", "Yamaha"], rank: "1st Runner-Up", title: "Innovade 2026", organizer: "NSU MIBC", year: "2026", focus: "Airline expansion proposal & Yamaha supply-chain brief", detail: "The semifinal asked how NOVOAIR could enter two new markets. We proposed direct expansion into Malaysia and a partner airline for Thailand. The finale shifted to Yamaha Motor and a different question. How do you keep a global supply chain moving when major shipping routes are disrupted?", team: "Arctic Wolves", pendingImages: ["/media/awards/innovade-2026-runner-up-group.jpg"], images: ["/media/awards/innovade-2026-runner-up-group.jpg"] },
   { id: "brandaid", caseBrands: ["Monno Ceramics", "ZenFresh"], rank: "2nd Runner-Up", title: "BrandAid 2026", organizer: "EWU Business Club", year: "2026", focus: "Repositioning — Monno Ceramics & ZenFresh", detail: "We tackled repositioning briefs for Monno Ceramics and ZenFresh. For the ZenFresh finale, we looked at how younger shoppers choose toothpaste and proposed a plan that connected better shelf visibility with digital and outdoor promotion.", team: "Marketman", pendingImages: ["/media/awards/brandaid-2026-2nd-runner-up-group.jpg"], images: ["/media/awards/brandaid-2026-2nd-runner-up-group.jpg"] },
   { id: "otw", rank: "Finalist", title: "Over the Wall 2025", organizer: "Marico", year: "2025", focus: "Product concept & GTM", detail: "Our team reached the top six in a field of roughly 1,850 teams. We presented a new product concept and a plan for bringing it to market.", scale: "1,850+ teams", team: "Marketman", link: "https://www.linkedin.com/feed/update/urn:li:activity:7287835152670461953/", pendingImages: ["/media/awards/marico-season3-team-presentation.jpg", "/media/awards/marico-season3-final-stage.jpg", "/media/awards/marico-season3-finalists-group.jpg", "/media/awards/marico-season3-marketman-banner.jpg", "/media/awards/marico-season4-season3-finalist-reunion.jpg", "/media/awards/marico-season4-season3-finalist-portrait.jpg"], images: ["/media/awards/marico-season3-team-presentation.jpg", "/media/awards/marico-season3-final-stage.jpg", "/media/awards/marico-season3-finalists-group.jpg", "/media/awards/marico-season3-marketman-banner.jpg", "/media/awards/marico-season4-season3-finalist-reunion.jpg", "/media/awards/marico-season4-season3-finalist-portrait.jpg"], captions: ["Team Marketman presenting its product concept and go-to-market strategy at the Season 3 final.", "Team Marketman on the Season 3 final stage with its presentation visible.", "Season 3 finalists gathered on the Marico Over the Wall stage.", "Team Marketman’s banner at Over the Wall Season 3.", "Season 3 finalists reunited at a Season 4 event beside a display recognizing their Season 3 result.", "Raihan at the Season 4 event beside the Season 3 finalist recognition display; not a Season 4 finalist result."] },
@@ -197,7 +514,7 @@ export const projectCategories: ProjectCategory[] = ["★ Flagship", "Brand Stra
 
 export type Project = {
   id: string; title: string; subtitle: string; role?: string;
-  challenge?: string; contribution?: string; outcome?: string; summary?: string;
+  challenge?: string; contribution?: string; outcome?: string; summary?: string; caseStudy?: AwardCaseStudy;
   images: string[]; /** Creative artwork: shown uncropped; `artworkFallback` is the known-good smaller file. */ artwork?: boolean; campaigns?: CampaignBrand[]; artworkFallback?: string | undefined; captions?: string[]; metrics?: { value: string; label: string }[]; link?: string; linkLabel?: string; badge?: string;
   /** "Case brands" = competition case subjects (not clients); "Clients"/"Brands" = professional work. */
   brandRow?: { label: string; names: string[] };
@@ -217,7 +534,7 @@ export const projects: Project[] = [
   { id: "pureit-transition", title: "Pureit Brand Transition", subtitle: "Marketing BizLearner · Aug 2024–Jun 2026", role: "Part-time Marketing · supporting Pureit", summary: pureitStory, metrics: [{ value: "7+", label: "Touchpoints covered in the transition" }, { value: "2", label: "Markets · Bangladesh and Sri Lanka" }, { value: "3", label: "Product launches supported" }, { value: "300+", label: "Marketing assets developed by the team across three launches" }], images: ["/media/behance/234564039.jpg"], gradient: { from: "#e2483d", to: "#4a1036", tag: "#BrandTransition", star: true }, brandRow: { label: "Pureit transition · through BizLearner", names: ["Unilever", "Pureit", "A. O. Smith"] } },
   ...awards.map<Project>((a) => ({
     id: `award-${a.id}`, title: `${a.title} — ${a.rank}`, subtitle: `${a.organizer} · ${a.year}`, ...(a.team ? { role: `Team ${a.team}` } : {}),
-    summary: a.detail, images: a.images, captions: a.captions ?? a.images.map((_, i) => `${a.title} · ${a.rank}${a.team ? ` · Team ${a.team}` : ""} · Photo ${i + 1}`), badge: a.rank,
+    summary: a.detail, caseStudy: awardCaseStudies[a.id], images: a.images, captions: a.captions ?? a.images.map((_, i) => `${a.title} · ${a.rank}${a.team ? ` · Team ${a.team}` : ""} · Photo ${i + 1}`), badge: a.rank,
     ...(a.caseBrands ? { brandRow: { label: "Case subjects (competition, not clients)", names: a.caseBrands } } : {}),
     ...(a.link ? { link: a.link, linkLabel: "Read the LinkedIn post" } : {}),
   })),
