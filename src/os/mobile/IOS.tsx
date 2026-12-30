@@ -100,7 +100,7 @@ const portfolioMotion = `
 .mahin-mobile-dock{background:linear-gradient(150deg,rgba(236,244,255,.35),rgba(170,196,243,.18) 55%,rgba(120,157,226,.22));backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 8px 24px rgba(3,14,58,.28)}
 .mahin-dock-item{transition:transform .32s cubic-bezier(.22,1.35,.4,1);transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2))}.mahin-dock-item:active{transform:translateY(-5px) scale(1.12)}
 @media(prefers-reduced-motion:reduce){.mahin-dock-item{transition:none}}
-@media(min-height:760px){.mahin-home-page{gap:clamp(10px,1.4dvh,14px);padding-block:8px 2px}.mahin-home-page > section:first-child{padding-block:10px}.mahin-home-page > section:first-child h2{font-size:24px}.mahin-home-page > section:first-child .grid > *{height:34px}.mahin-home-page > section:nth-child(2){min-height:clamp(168px,22dvh,205px)}.mahin-home-page > .mahin-grid{flex:1;align-content:center;padding-top:12px;row-gap:21px}} 
+.mahin-home-page{justify-content:space-evenly;gap:8px;padding-block:6px 4px}.mahin-home-page > .mahin-grid{flex:none;align-content:start;row-gap:12px}@media(min-height:760px){.mahin-home-page{gap:clamp(10px,1.4dvh,14px);padding-block:8px 4px}.mahin-home-page > section:first-child{padding-block:12px}.mahin-home-page > section:first-child h2{font-size:24px}.mahin-home-page > section:first-child .grid > *{height:36px}.mahin-home-page > section:nth-child(2){min-height:clamp(190px,29dvh,250px)}.mahin-home-page > .mahin-grid{row-gap:14px}} 
 @keyframes mahin-app-in { from {opacity:0; transform:translateY(22px) scale(.97)} to {opacity:1; transform:none} }
 @keyframes mahin-app-out { from {opacity:1;transform:translateY(0) scale(1)} to {opacity:0;transform:translateY(15px) scale(.97)} }
 @keyframes mahin-rise { from {opacity:0; transform:translateY(16px)} to {opacity:1;transform:none} }
@@ -166,18 +166,22 @@ function IOSHome() {
                     <span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold leading-tight">{item.title}</span><span className="mt-0.5 block text-[10px] leading-tight opacity-70">{experience.find(entry => entry.org === item.org)?.period}</span></span>
                   </span>)}
                 </span>
+                <span className="mt-1.5 text-[10px] font-medium opacity-75">View more experience →</span>
               </button>
+              <span className="text-center text-[12px] font-medium text-chrome-foreground text-shadow-soft">Work</span>
               </div>
               <div className="flex min-w-0 flex-col gap-1">
               <button type="button" aria-label="Projects — explore portfolio collections" onClick={() => os.open("photos")} className="flex min-w-0 flex-1 flex-col rounded-[20px] bg-sticky p-2.5 text-left text-sticky-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
                 <span className="flex items-center justify-between gap-1 text-[15px] font-bold">Start here <ChevronRight size={15} className="shrink-0 opacity-60" /></span>
                 <span className="mt-1.5 flex flex-1 flex-col justify-center gap-1.5">{highlights.map(h => <span key={h.value} className="flex items-baseline gap-1.5 text-[12px] leading-tight"><strong className="shrink-0 text-[23px] font-bold tracking-tight">{h.value}</strong><span>{h.value === "7" ? "national podiums" : h.label}</span></span>)}</span>
+                <span className="mt-1.5 text-[10px] font-bold">View more projects →</span>
               </button>
+              <span className="text-center text-[12px] font-medium text-chrome-foreground text-shadow-soft">Project</span>
               </div>
             </section>
-            <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar"), "awards"]} onPortfolio={setPortfolioApp} replaceMusic linkedIn social />
+            <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar" && id !== "finder"), "awards"]} onPortfolio={setPortfolioApp} replaceMusic linkedIn />
           </div>
-          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar" || id === "music")} behance /></div>
+          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar" || id === "music" || id === "finder")} behance social /></div>
         </div>
         <div className="flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
