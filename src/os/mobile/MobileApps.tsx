@@ -33,7 +33,7 @@ export function IOSPage({ title, backLabel, onBack, right, children, large = tru
         <div className="h-11" aria-hidden />
         <div className="relative flex h-11 items-center px-1">
           <button onClick={onBack} className="flex min-h-11 items-center pr-3 text-[17px] text-primary"><ChevronLeft size={28} strokeWidth={2.4} /><span className="-ml-0.5 max-w-28 truncate">{backLabel}</span></button>
-          {photos && large ? <div aria-hidden className={cn("pointer-events-none absolute inset-x-24 truncate text-center text-[17px] font-semibold", !scrolled && "opacity-0")}>{title}</div> : <h1 className={cn("pointer-events-none absolute inset-x-24 truncate text-center text-[17px] font-semibold transition-opacity", large && !scrolled ? "opacity-0" : "opacity-100")}>{title}</h1>}
+          {photos && large ? <div aria-hidden className={cn("pointer-events-none absolute inset-x-24 truncate text-center text-[17px] font-semibold", !scrolled && "opacity-0")}>{title === "Awards & Achievements" ? "Awards" : title}</div> : <h1 className={cn("pointer-events-none absolute inset-x-24 truncate text-center text-[17px] font-semibold transition-opacity", large && !scrolled ? "opacity-0" : "opacity-100")}>{title}</h1>}
           <div className="ml-auto flex items-center pr-3">{right}</div>
         </div>
       </div>
