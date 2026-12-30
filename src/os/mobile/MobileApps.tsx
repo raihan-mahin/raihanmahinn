@@ -110,6 +110,60 @@ function ProjectDetail({ p, back, onBack }: { p: Project; back: string; onBack: 
 }
 
 
+const experienceEvents: Project[] = [
+  {
+    "id": "event-bizsphere-judge",
+    "title": "BizSphere 1.0",
+    "subtitle": "FBA Business Society · 5 October 2026",
+    "role": "Judging panel member",
+    "badge": "Judge",
+    "summary": "Invited to the BizSphere 1.0 judging panel by FBA Business Society. The announcement highlighted my marketing experience at Unilever Bangladesh and national business competition podiums, bringing a strategy and marketing perspective to the panel.",
+    "images": [
+      "/media/awards/839843139_122121519825465974_1602101356641520686_n.jpg"
+    ],
+    "artwork": true,
+    "captions": [
+      "Original BizSphere 1.0 judging panel announcement by FBA Business Society."
+    ],
+    "link": "https://www.facebook.com/share/1Banzwx9Wu/?mibextid=wwXIfr",
+    "linkLabel": "View original announcement"
+  },
+  {
+    "id": "event-winning-team-formula",
+    "title": "The Winning Team Formula",
+    "subtitle": "Beyond The Metrics · 29 December 2026",
+    "role": "Guest speaker · Team Arctic Wolves",
+    "badge": "Live session",
+    "summary": "Joined Team Arctic Wolves, champions of BizMetrics at Beyond The Metrics Season 3, for an experience-sharing session on building a winning team. The 29 December session was announced for Google Meet and Facebook Live by Beyond The Metrics, organized by the Department of BTM, Islamic University of Technology.",
+    "images": [
+      "/media/awards/928195512_1157591997166291_7325661839188925413_n.jpg"
+    ],
+    "artwork": true,
+    "captions": [
+      "The Winning Team Formula — Team Arctic Wolves, Beyond The Metrics."
+    ],
+    "link": "https://www.facebook.com/share/p/1FVKR2yq1F/?mibextid=wwXIfr",
+    "linkLabel": "View original announcement"
+  },
+  {
+    "id": "event-winning-abstract",
+    "title": "The Winning Abstract Workshop",
+    "subtitle": "EF Hult Prize at NSU · November 2026",
+    "role": "Workshop contributor · Team Marketman",
+    "badge": "Workshop",
+    "summary": "Shared insights with prospective Hult Prize participants alongside Team Marketman, champions of the EF Hult Prize 2025–26 at North South University. The Winning Abstract Workshop covered translating a venture idea into a compelling abstract and lessons from the team's competition journey. The organizers announced that the workshop recording was distributed to participants on 29 November.",
+    "images": [
+      "/media/awards/935564353_1882310420565252_8279815406447315318_n.jpg"
+    ],
+    "artwork": true,
+    "captions": [
+      "Official Winning Abstract Workshop poster from Hult Prize at North South University and NSU MIBC."
+    ],
+    "link": "https://www.facebook.com/share/p/1CRtGy7AJ3/?mibextid=wwXIfr",
+    "linkLabel": "View original announcement"
+  }
+];
+
 function AwardOverview({ items, onOpen }: { items: Project[]; onOpen: (id: string) => void }) {
   const groups = [
     { label: "Champions", count: items.filter(p => /^champion/i.test(p.badge ?? "")).length, tone: "text-amber-300" },
@@ -137,6 +191,7 @@ function AwardOverview({ items, onOpen }: { items: Project[]; onOpen: (id: strin
       <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-widest text-indigo-200">National competitions</span><Star className="text-amber-300" size={19}/></div>
       <div className="mt-2 flex items-baseline gap-2"><strong className="text-4xl font-bold tabular-nums"><span className="sr-only">{groups.slice(0,3).reduce((sum,g)=>sum+g.count,0)}</span><span aria-hidden="true">{Math.round(groups.slice(0,3).reduce((sum,g)=>sum+g.count,0)*progress)}</span></strong><span className="text-sm font-medium text-slate-300">national podiums</span></div>
       <div className="mt-3 grid grid-cols-2 gap-2">{groups.map(g => <div key={g.label} className="award-metric rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"><div className={cn("text-2xl font-bold leading-none tabular-nums",g.tone)}><span className="sr-only">{g.count}</span><span aria-hidden="true">{Math.round(g.count*progress)}</span></div><p className="mt-1 text-xs text-slate-300">{g.label}</p></div>)}</div>
+      <div className="mt-4 border-t border-white/10 pt-3"><h4 className="text-[11px] font-semibold uppercase tracking-wider text-indigo-200">Experience sharing</h4><div className="mt-2 grid grid-cols-2 gap-2">{[{label:"Workshops & sessions",count:2,tone:"text-teal-300"},{label:"Judging panel",count:1,tone:"text-sky-300"}].map(g=><div key={g.label} className="award-metric rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"><div className={cn("text-2xl font-bold leading-none tabular-nums",g.tone)}><span className="sr-only">{g.count}</span><span aria-hidden="true">{Math.round(g.count*progress)}</span></div><p className="mt-1 text-xs text-slate-300">{g.label}</p></div>)}</div></div>
     </div>
     {featured && <button type="button" className="award-feature block w-full overflow-hidden rounded-2xl border border-border bg-card text-left transition-transform active:scale-[.98]" onClick={()=>onOpen(featured.id)} aria-label={"View photos from " + featured.title}><div className="h-[37dvh] min-h-[200px] max-h-[320px] overflow-hidden bg-secondary"><ProjectCover project={featured}/></div><div className="flex items-center justify-between gap-2 px-3 py-3"><div><p className="text-sm font-semibold">{featured.title}</p><p className="mt-0.5 text-xs text-muted-foreground">{featured.badge}</p></div><ChevronRight size={18}/></div></button>}
     <h3 className="text-lg font-bold">Competition gallery</h3>
@@ -153,19 +208,19 @@ export function IOSPhotos({ onHome, initial, initialAlbum, initialPid }: { onHom
   const [q, setQ] = useState("");
   const r = photoRoots.find(x => x.id === root);
   const a = r?.albums?.find(x => x.id === album);
-  const p = pid ? projectById(pid) : undefined;
+  const p = pid ? projectById(pid) ?? experienceEvents.find(event => event.id === pid) : undefined;
   const back = () => { if (searching) { setSearching(false); setQ(""); } else if (pid) { setPid(null); if (root && directCollectionProject[root] === pid) setRoot(null); } else if (album) setAlbum(null); else if (root) setRoot(null); else onHome(); };
   const itemGrid = (items: Project[], countPhotos = false) => <div className="grid grid-cols-2 items-start gap-x-3 gap-y-6">{items.map(x => <Button key={x.id} variant="ghost" className="photos-item h-auto min-w-0 flex-col items-stretch justify-start gap-0 whitespace-normal p-0 text-left" onClick={() => setPid(x.id)}><div className={`${coverFrame(x)} overflow-hidden rounded-[12px]`}><ProjectCover project={x}/></div><p className="mt-2 line-clamp-2 text-[15px] font-semibold leading-snug">{x.title.replace(/ — .*$/, "")}</p>{!x.id.startsWith("bh-") && <p className="mt-1 text-[13px] text-muted-foreground">{countPhotos ? x.images.length ? `${x.images.length} ${x.images.length === 1 ? "photo" : "photos"} · ${x.badge}` : x.badge : x.subtitle}</p>}</Button>)}</div>;
   const collections = (entries: { id: string; title: string; ids: string[]; cover?: string | undefined; coverStyle?: PhotoRoot["coverStyle"]; gradient?: PhotoRoot["gradient"] }[], open: (id: string) => void) => <div className="grid grid-cols-2 gap-x-3 gap-y-7">{entries.map(x => {
     return <Button key={x.id} variant="ghost" className="photos-item h-auto min-w-0 flex-col items-stretch justify-start gap-0 whitespace-normal p-0 text-left" onClick={() => open(x.id)}><div className={`${collectionFrame(x)} overflow-hidden rounded-[12px]`}><CollectionCover collection={x}/></div><p className="mt-2 text-[15px] font-semibold leading-snug">{x.title}</p><p className="mt-1 text-[13px] text-muted-foreground">{x.ids.length} {x.ids.length === 1 ? "item" : "items"}</p></Button>;
   })}</div>;
   const awardItems = [...albumItems(awards.map(x => `award-${x.id}`))].sort((a,b) => Number(/admaker bangladesh/i.test(b.title)) - Number(/admaker bangladesh/i.test(a.title)));
-  const source = root === "Awards & Achievements" ? awardItems : workProjects;
+  const source = root === "Awards & Achievements" ? [...awardItems, ...experienceEvents] : workProjects;
   const results = source.filter(x => `${x.title} ${x.subtitle} ${x.summary ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   return <div className="native-dark photos-native absolute inset-0">
     {p ? <ProjectDetail p={p} back={root && directCollectionProject[root] === p.id ? "Collections" : a?.title ?? r?.id ?? tab} onBack={back}/> : <IOSPage title={searching ? "Search" : a?.title ?? r?.id ?? tab} backLabel={root ? "Collections" : "Home"} onBack={back} photos>
       <div className="px-4 pb-36">
-        {searching ? <><label className="mb-5 flex h-11 items-center gap-2 rounded-lg bg-secondary px-3"><Search size={18}/><input autoFocus aria-label="Search Photos" placeholder={root === "Awards & Achievements" ? "Search awards" : "Search work"} value={q} onChange={e => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" /></label>{itemGrid(results, root === "Awards & Achievements")}{!results.length && <p className="py-10 text-center text-muted-foreground">No results</p>}</> : root === "Awards & Achievements" ? <><AwardOverview items={awardItems} onOpen={setPid}/>{itemGrid(awardItems.slice(1), true)}</> : r ? r.albums && !a ? collections(r.albums, setAlbum) : itemGrid(albumItems(a?.ids ?? rootIds(r))) : tab === "Library" ? itemGrid(workProjects) : <>
+        {searching ? <><label className="mb-5 flex h-11 items-center gap-2 rounded-lg bg-secondary px-3"><Search size={18}/><input autoFocus aria-label="Search Photos" placeholder={root === "Awards & Achievements" ? "Search awards" : "Search work"} value={q} onChange={e => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" /></label>{itemGrid(results, root === "Awards & Achievements")}{!results.length && <p className="py-10 text-center text-muted-foreground">No results</p>}</> : root === "Awards & Achievements" ? <><AwardOverview items={awardItems} onOpen={setPid}/>{itemGrid(awardItems.slice(1), true)}<section aria-label="Workshops, Judging & Mentorship" className="mt-10 border-t border-border pt-6"><h3 className="mb-2 text-[22px] font-bold leading-tight">Workshops, Judging &amp; Mentorship</h3><p className="mb-5 text-sm text-muted-foreground">Sharing practical competition and marketing experience.</p>{itemGrid(experienceEvents, true)}</section></> : r ? r.albums && !a ? collections(r.albums, setAlbum) : itemGrid(albumItems(a?.ids ?? rootIds(r))) : tab === "Library" ? itemGrid(workProjects) : <>
           <div className="mb-3 flex items-center justify-between"><h2 className="text-[20px] font-semibold">Projects</h2><Button variant="ghost" className="h-11 px-0 text-primary" onClick={() => { setTab("Library"); setRoot(null); setAlbum(null); }}>See All <ChevronRight size={18}/></Button></div>
           {collections(workRoots.map(x => ({ id: x.id, title: x.id, ids: rootIds(x), cover: x.cover, coverStyle: x.coverStyle, gradient: x.gradient })), id => { const c = resolvePhotoCategory(id); setRoot(c); setAlbum(null); setPid(directCollectionProject[c] ?? null); })}
           <button type="button" className="mb-5 mt-10 flex w-full items-center justify-between gap-2 text-left text-[25px] font-bold leading-tight" onClick={() => {setRoot("Awards & Achievements");setAlbum(null);setPid(null);}}>Awards &amp; Achievements <ChevronRight size={22} className="shrink-0 text-primary"/></button>
