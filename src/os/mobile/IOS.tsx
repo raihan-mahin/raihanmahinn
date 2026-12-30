@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Portrait } from "../Portrait";
 import { useRef, useState, type TouchEvent } from "react";
-import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight, Github, Facebook, Instagram } from "lucide-react";
+import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight, Github, Facebook, Instagram, PhoneCall } from "lucide-react";
 import { cn } from "@/lib/utils";
 import wallpaper from "@/assets/wallpaper-indigo.jpg";
 import { profile, highlights, experience } from "@/data/portfolio";
@@ -91,13 +91,16 @@ function Grid({ ids, linkedIn = false, behance = false, social = false, onPortfo
     {onPortfolio && ([["playbook", "Playbook", BookOpen, "from-amber-500 to-orange-700"]] as const).map(([id, name, Icon, color]) => <Button key={id} variant="ghost" onClick={() => onPortfolio(id)} className={tileClass}><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br text-white shadow-md", color)}><Icon className="!size-7" strokeWidth={1.8} /></span><span className={tileLabel}>{name}</span></Button>)}
     {linkedIn && <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[56px] shrink-0 items-center justify-center"><span className="linkedin-icon translate-x-[4px]">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>}
     {behance && <Button variant="ghost" asChild className={tileClass}><a aria-label="Behance" href="https://www.behance.net/raihanmahin" target="_blank" rel="noreferrer"><span className="grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-blue-600 text-[23px] font-bold tracking-tight text-white shadow-md">Bē</span><span className={tileLabel}>Behance</span></a></Button>}
-    {social && ([{name:"GitHub",href:"https://github.com/raihan-mahin",Icon:Github,color:"bg-slate-950 border border-white/15"},{name:"Facebook",href:"https://www.facebook.com/raihan.mahin.779",Icon:Facebook,color:"bg-[#1877f2]"},{name:"Instagram",href:"https://www.instagram.com/sarcastic_plastic_/",Icon:Instagram,color:"bg-gradient-to-tr from-amber-400 via-pink-600 to-violet-700"}]).map(({name,href,Icon,color}) => <Button key={name} variant="ghost" asChild className={tileClass}><a aria-label={name} href={href} target="_blank" rel="noreferrer"><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] text-white shadow-md",color)}><Icon className="!size-8" strokeWidth={1.9}/></span><span className={tileLabel}>{name}</span></a></Button>)}
+    {social && ([{name:"GitHub",href:"https://github.com/raihan-mahin",Icon:Github,color:"bg-slate-950 border border-white/15"},{name:"Facebook",href:"https://www.facebook.com/raihan.mahin.779",Icon:Facebook,color:"bg-[#1877f2]"},{name:"Instagram",href:"https://www.instagram.com/sarcastic_plastic_/",Icon:Instagram,color:"bg-gradient-to-tr from-amber-400 via-pink-600 to-violet-700"},{name:"WhatsApp",href:"https://wa.me/8801937676140",Icon:PhoneCall,color:"bg-[#1fae61]"}]).map(({name,href,Icon,color}) => <Button key={name} variant="ghost" asChild className={tileClass}><a aria-label={name} href={href} target="_blank" rel="noreferrer"><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] text-white shadow-md",color)}><Icon className="!size-8" strokeWidth={1.9}/></span><span className={tileLabel}>{name}</span></a></Button>)}
   </div>;
 }
 
 
 const portfolioMotion = `
-@media(min-height:760px){.mahin-home-page{gap:clamp(12px,2dvh,20px);padding-block:10px 16px}.mahin-home-page > section:first-child{padding-block:14px}.mahin-home-page > section:first-child h2{font-size:24px}.mahin-home-page > section:first-child .grid > *{height:36px}.mahin-home-page > section:nth-child(2){min-height:clamp(190px,28dvh,248px)}.mahin-home-page > .mahin-grid{margin-block:auto;row-gap:18px}} 
+.mahin-mobile-dock{background:linear-gradient(150deg,rgba(236,244,255,.35),rgba(170,196,243,.18) 55%,rgba(120,157,226,.22));backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 8px 24px rgba(3,14,58,.28)}
+.mahin-dock-item{transition:transform .32s cubic-bezier(.22,1.35,.4,1);transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2))}.mahin-dock-item:active{transform:translateY(-5px) scale(1.12)}
+@media(prefers-reduced-motion:reduce){.mahin-dock-item{transition:none}}
+@media(min-height:760px){.mahin-home-page{gap:clamp(12px,2dvh,20px);padding-block:10px 2px}.mahin-home-page > section:first-child{padding-block:14px}.mahin-home-page > section:first-child h2{font-size:24px}.mahin-home-page > section:first-child .grid > *{height:36px}.mahin-home-page > section:nth-child(2){min-height:clamp(190px,30dvh,270px)}.mahin-home-page > .mahin-grid{margin-block:auto 0;row-gap:24px}} 
 @keyframes mahin-app-in { from {opacity:0; transform:translateY(22px) scale(.97)} to {opacity:1; transform:none} }
 @keyframes mahin-app-out { from {opacity:1;transform:translateY(0) scale(1)} to {opacity:0;transform:translateY(15px) scale(.97)} }
 @keyframes mahin-rise { from {opacity:0; transform:translateY(16px)} to {opacity:1;transform:none} }
@@ -178,8 +181,8 @@ function IOSHome() {
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
         </div>
         <button onClick={() => os.setOverlay("spotlight")} className="glass mx-auto mb-2 flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-foreground"><Search size={13} />Search</button>
-        <div className="glass mx-3 flex shrink-0 justify-around rounded-[2rem] px-3 py-2 [@media(max-height:700px)]:py-1.5">
-          {DOCK.map((id) => <button key={id} aria-label={`Open ${label(id)}`} onClick={() => os.open(id)} className="active:scale-90"><AppIcon id={id} className="size-[56px] [@media(max-height:700px)]:size-[50px]" size={28} /></button>)}
+        <div className="mahin-mobile-dock mx-3 flex shrink-0 justify-around rounded-[28px] px-3 py-2 [@media(max-height:700px)]:py-1.5">
+          {DOCK.map((id) => <button key={id} aria-label={`Open ${label(id)}`} onClick={() => os.open(id)} className="mahin-dock-item"><AppIcon id={id} className="size-[56px] [@media(max-height:700px)]:size-[50px]" size={28} /></button>)}
         </div>
         <HomeIndicator light />
       </div>
