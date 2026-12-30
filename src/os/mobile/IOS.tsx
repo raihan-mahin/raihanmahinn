@@ -96,8 +96,7 @@ function Grid({ ids, linkedIn = false, behance = false, onPortfolio }: { ids: Ap
 
 
 const portfolioMotion = `
-.mahin-extra-row{display:none}
-@media(min-height:760px){.mahin-extra-row{display:block}.mahin-secondary-page,.mahin-page-dots{display:none}.mahin-home-page{gap:14px}.mahin-home-page .mahin-grid{row-gap:12px}} 
+@media(min-height:760px){.mahin-home-page{gap:clamp(12px,2dvh,20px);padding-block:10px 16px}.mahin-home-page > section:first-child{padding-block:14px}.mahin-home-page > section:nth-child(2){min-height:clamp(190px,28dvh,248px)}.mahin-home-page > .mahin-grid{margin-block:auto;row-gap:18px}} 
 @keyframes mahin-app-in { from {opacity:0; transform:translateY(22px) scale(.97)} to {opacity:1; transform:none} }
 @keyframes mahin-app-out { from {opacity:1;transform:translateY(0) scale(1)} to {opacity:0;transform:translateY(15px) scale(.97)} }
 @keyframes mahin-rise { from {opacity:0; transform:translateY(16px)} to {opacity:1;transform:none} }
@@ -143,7 +142,7 @@ function IOSHome() {
       {os.prefs.wallpaper === "image" ? <img src={wallpaper} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className={cn("absolute inset-0", `wp-${os.prefs.wallpaper}`)} />}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <StatusBar light />
-        <div ref={pagesRef} aria-label="Home apps" tabIndex={0} onScroll={e => { const el = e.currentTarget; if (el.clientWidth) setPage(Math.round(el.scrollLeft / el.clientWidth)); }} className="ios-home-scroll flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none]">
+        <div ref={pagesRef} aria-label="Home apps, swipe left or right between pages" tabIndex={0} onScroll={e => { const el = e.currentTarget; if (el.clientWidth) setPage(Math.round(el.scrollLeft / el.clientWidth)); }} className="ios-home-scroll flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none]">
           <div className="mahin-home-page flex w-full shrink-0 snap-start flex-col gap-2 overflow-y-auto pt-1 pb-1 [scrollbar-width:none]">
             <section className="home-profile mx-4 shrink-0 rounded-[20px] px-3 py-2.5 text-chrome-foreground">
               <div className="flex items-center gap-2.5"><Portrait className="size-[44px] shrink-0" /><div className="min-w-0"><h2 className="text-[22px] font-bold leading-tight">{profile.shortName}</h2><p className="mt-0.5 text-[12px] leading-snug opacity-75">{profile.headline}</p></div></div>
@@ -171,11 +170,10 @@ function IOSHome() {
               </button>
             </section>
             <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar"), "awards"]} onPortfolio={setPortfolioApp} />
-            <div className="mahin-extra-row shrink-0"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn behance /></div>
           </div>
-          <div className="mahin-secondary-page w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn behance /></div>
+          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn behance /></div>
         </div>
-        <div className="mahin-page-dots flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
+        <div className="flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
         </div>
         <button onClick={() => os.setOverlay("spotlight")} className="glass mx-auto mb-2 flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-foreground"><Search size={13} />Search</button>
