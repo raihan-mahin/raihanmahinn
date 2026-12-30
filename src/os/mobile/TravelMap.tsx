@@ -148,15 +148,16 @@ function makeDistricts(features:Feature[]):District[] {
     return {name:order>=0?routeRegions[order]:d.name,path,x,y,order};
   });
 }
-function TravelReflection() {
+function TravelReflection({ ready }: {ready:boolean}) {
   const section = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
+    if (!ready) return;
     if (!section.current || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setVisible(true); return; }
-    const observer = new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setVisible(true);observer.disconnect();}}, {threshold:0.25});
+    const observer = new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting && e.intersectionRatio>=.4)){setVisible(true);observer.disconnect();}}, {threshold:.4});
     observer.observe(section.current);
     return ()=>observer.disconnect();
-  },[]);
+  },[ready]);
   return <div ref={section} data-revealed={visible} className="travel-reflection mx-4 mt-2 border-t border-border pt-4">
     <style>{`.travel-reflection[data-revealed=false] .travel-reflection-copy{opacity:0;transform:translateY(14px)}.travel-reflection-copy{transition:opacity .65s ease,transform .65s cubic-bezier(.16,1,.3,1)}.travel-reflection-copy+ .travel-reflection-copy{transition-delay:.12s}@media(prefers-reduced-motion:reduce){.travel-reflection[data-revealed=false] .travel-reflection-copy{opacity:1;transform:none}.travel-reflection-copy{transition:none}}`}</style>
     <p className="travel-reflection-copy text-lg font-semibold leading-snug">I travel to understand people.</p><p className="travel-reflection-copy mt-2 text-sm leading-relaxed text-muted-foreground">Every conversation, local road and shared meal helps me understand how people live, think and connect. Exploring Bangladesh gives me a richer perspective on the people behind the audiences I work with.</p>
@@ -217,7 +218,7 @@ function DistrictJourney(){
       <p className="px-4 pb-3 text-[10px] text-muted-foreground">Coverage is by district count, not land area. Map reveal order is illustrative. <a href="https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2/" target="_blank" rel="noreferrer" className="underline">Boundaries: geoBoundaries · BBS/OCHA · CC BY 3.0 IGO</a></p>
       {failure&&districts.length>0&&<p role="status" className="px-4 text-xs text-amber-500">Some marked districts could not be matched.</p>}
     </div>
-    <TravelReflection/>
+    <TravelReflection ready={districts.length>0||failure}/>
     <div className="mx-4 mt-5"><h3 className="text-base font-semibold">Visited districts</h3><div className="mt-2 flex flex-wrap gap-1.5">{visited.map(d=><button key={d.name} type="button" onClick={()=>choose(d)} className={"rounded-full px-2.5 py-1 text-xs "+(d.name===focus?"bg-teal-400 text-slate-950":"bg-secondary text-foreground")}>{d.name}</button>)}</div></div>
   </section>
 }
