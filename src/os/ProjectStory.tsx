@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -55,7 +55,77 @@ function FastFacts({ project }: { project: Project }) {
   </section>;
 }
 
+
+/** Case studies only appear on the seven podium-winning award projects. */
+function AwardCaseStudy({ project, study }: { project: Project; study: NonNullable<Project["caseStudy"]> }) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        entry.target.animate(
+          [{ opacity: .18, transform: "translateY(16px) scale(.985)" }, { opacity: 1, transform: "none" }],
+          { duration: 480, easing: "cubic-bezier(.16,1,.3,1)", fill: "none" }
+        );
+      }
+    }, { threshold: .12 });
+    el.querySelectorAll("[data-case-reveal]").forEach(node => observer.observe(node));
+    return () => observer.disconnect();
+  }, [project.id]);
+
+  return <div ref={root} className="mh-award-case mx-auto max-w-3xl space-y-5">
+    <style>{`
+      .mh-award-case .case-toggle { transition: background-color .2s, border-color .2s, transform .2s; }
+      .mh-award-case .case-toggle:hover { border-color: var(--case-accent); }
+      .mh-award-case .case-toggle:active { transform: scale(.99); }
+      .mh-award-case summary { list-style: none; }
+      .mh-award-case summary::-webkit-details-marker { display:none; }
+      .mh-award-case details[open] .case-chevron { transform:rotate(90deg); }
+      .mh-award-case .case-chevron { transition:transform .25s cubic-bezier(.16,1,.3,1); }
+      .mh-award-case details[open] .case-detail { animation:case-detail-in .3s cubic-bezier(.16,1,.3,1) both; }
+      @keyframes case-detail-in { from { opacity:.4; transform:translateY(-5px); } to { opacity:1; transform:none; } }
+      @media(prefers-reduced-motion:reduce){ .mh-award-case .case-toggle,.mh-award-case .case-chevron { transition:none; } .mh-award-case details[open] .case-detail { animation:none; } }
+    `}</style>
+    <section data-case-reveal className="relative isolate overflow-hidden rounded-3xl p-5 text-white shadow-md sm:p-7"
+      style={{ background: "radial-gradient(ellipse at 100% 0%, " + study.color + ", transparent 72%), linear-gradient(140deg,#101c33,#111827 78%)" }}>
+      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full opacity-25 blur-[52px]" style={{ backgroundColor: study.accent }}/>
+      <p className="relative text-sm font-semibold" style={{ color: study.accent }}>{project.badge} · {project.role}</p>
+      <h2 className="relative mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{study.title}</h2>
+      <p className="relative mt-3 text-[15px] leading-relaxed text-white/90">{study.description}</p>
+    </section>
+    <FastFacts key={project.id} project={{ ...project, metrics: study.metrics, gradient: { from: "#152a43", to: study.color, tag: "" } }}/>
+    <section aria-label="Research and strategic highlights" className="space-y-3">
+      <h3 data-case-reveal className="text-lg font-semibold tracking-tight">Research &amp; strategy</h3>
+      {study.highlights.map((item, i) => (
+        <div key={item.title} data-case-reveal>
+          <details open className="case-toggle rounded-2xl border border-border bg-card" style={{ "--case-accent": study.color } as CSSProperties}>
+            <summary className="flex cursor-pointer items-center gap-3 rounded-2xl p-3.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white" style={{ backgroundColor: study.color }}>{String(i + 1).padStart(2,"0")}</span>
+              <span className="min-w-0 flex-1 font-semibold leading-snug">{item.title}</span>
+              <ChevronRight className="case-chevron shrink-0 text-muted-foreground" size={17} aria-hidden="true"/>
+            </summary>
+            <p className="case-detail px-4 pb-4 text-[15px] leading-relaxed text-muted-foreground">{item.body}</p>
+          </details>
+        </div>
+      ))}
+    </section>
+    <section data-case-reveal className="rounded-2xl border border-border bg-card p-4">
+      <h3 className="font-semibold">Expertise demonstrated</h3>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {study.skills.map(skill => <span key={skill} className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-medium">{skill}</span>)}
+      </div>
+    </section>
+    <p data-case-reveal className="text-xs leading-relaxed text-muted-foreground">Competition proposal, not a commissioned client campaign. Financial and performance projections are modelled estimates, not delivered results.{study.note ? " " + study.note : ""}</p>
+    {project.brandRow && <BrandStrip label={project.brandRow.label} names={project.brandRow.names}/>}
+    {project.link && <Button asChild><a href={project.link} target="_blank" rel="noreferrer">{project.linkLabel ?? "Read the award post"}</a></Button>}
+  </div>;
+}
+
 export function StoryText({ project }: { project: Project }) {
+  if (project.caseStudy) return <AwardCaseStudy key={project.id} project={project} study={project.caseStudy}/>;
   return <div className="space-y-4">
     {project.metrics && <FastFacts key={project.id} project={project}/> }
     {project.summary && <section>{project.badge && <h3 className="mb-2 font-semibold">The case</h3>}{project.summary.split("\n\n").map((paragraph, index) => <p key={index} className="text-[15px] leading-relaxed [&+p]:mt-4">{paragraph}</p>)}</section>}
