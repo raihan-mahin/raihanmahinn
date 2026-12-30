@@ -175,23 +175,27 @@ function AwardOverview({ items, onOpen }: { items: Project[]; onOpen: (id: strin
     { label: "Finalist", count: items.filter(p => /finalist/i.test(p.badge ?? "")).length, tone: "text-indigo-300" },
   ];
   const [progress, setProgress] = useState(0);
+  const awardSection = useRef<HTMLElement>(null);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setProgress(1); return; }
     let first: number | undefined, frame = 0;
-    const tick = (now: number) => { first ??= now; const t = Math.min((now-first)/950,1); setProgress(1-Math.pow(1-t,3)); if(t<1) frame=requestAnimationFrame(tick); };
-    frame=requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    const tick = (now: number) => { first ??= now; const t = Math.min((now-first)/1400,1); setProgress(1-Math.pow(1-t,3)); if(t<1) frame=requestAnimationFrame(tick); };
+    const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(entries=>{ if(entries.some(e=>e.isIntersecting)){observer?.disconnect();frame=requestAnimationFrame(tick);}}, {threshold:.18}) : null;
+    if (observer && awardSection.current) observer.observe(awardSection.current); else frame=requestAnimationFrame(tick);
+    return () => {observer?.disconnect();cancelAnimationFrame(frame);};
   }, []);
   const featured = items[0];
-  return <section className="mb-6 space-y-4" aria-label="Awards overview">
+  return <section ref={awardSection} className="mb-6 space-y-4" aria-label="Awards overview">
     <style>{`
-      @keyframes awards-rise {from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-      .award-metric{animation:awards-rise .45s cubic-bezier(.16,1,.3,1) both}.award-metric:nth-child(2){animation-delay:70ms}.award-metric:nth-child(3){animation-delay:140ms}.award-metric:nth-child(4){animation-delay:210ms}
-      .award-feature{animation:awards-rise .65s .33s cubic-bezier(.16,1,.3,1) both}
-      @media(prefers-reduced-motion:reduce){.award-metric,.award-feature{animation:none}}
+      @keyframes awards-rise {0%{opacity:0;transform:translateY(22px) scale(.96)}65%{opacity:1;transform:translateY(-3px) scale(1.015)}100%{opacity:1;transform:none}}
+      @keyframes awards-shimmer {0%{transform:translateX(-80%) rotate(-18deg);opacity:0}20%{opacity:.55}100%{transform:translateX(150%) rotate(-18deg);opacity:0}}
+      .award-overview-card{position:relative;isolation:isolate;overflow:hidden;animation:awards-rise .6s cubic-bezier(.2,.8,.2,1) both}.award-overview-card:before{content:"";position:absolute;inset:-30% 0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(129,140,248,.22),transparent);animation:awards-shimmer 1.5s .15s ease-out both}
+      .award-metric{animation:awards-rise .7s cubic-bezier(.16,1,.3,1) both}.award-metric:nth-child(1){animation-delay:120ms}.award-metric:nth-child(2){animation-delay:240ms}.award-metric:nth-child(3){animation-delay:360ms}.award-metric:nth-child(4){animation-delay:480ms}
+      .award-feature{animation:awards-rise .75s .48s cubic-bezier(.16,1,.3,1) both}
+      @media(prefers-reduced-motion:reduce){.award-overview-card,.award-overview-card:before,.award-metric,.award-feature{animation:none}}
     `}</style>
-    <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-4 text-white">
-      <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-widest text-indigo-200">National competitions</span><Star className="text-amber-300" size={19}/></div>
+    <div className="award-overview-card rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-4 text-white">
+      <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-widest text-indigo-200">National competitions</span></div>
       <div className="mt-2 flex items-baseline gap-2"><strong className="text-4xl font-bold tabular-nums"><span className="sr-only">{groups.slice(0,3).reduce((sum,g)=>sum+g.count,0)}</span><span aria-hidden="true">{Math.round(groups.slice(0,3).reduce((sum,g)=>sum+g.count,0)*progress)}</span></strong><span className="text-sm font-medium text-slate-300">national podiums</span></div>
       <div className="mt-3 grid grid-cols-2 gap-2">{groups.map(g => <div key={g.label} className="award-metric rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"><div className={cn("text-2xl font-bold leading-none tabular-nums",g.tone)}><span className="sr-only">{g.count}</span><span aria-hidden="true">{Math.round(g.count*progress)}</span></div><p className="mt-1 text-xs text-slate-300">{g.label}</p></div>)}</div>
       <div className="mt-4 border-t border-white/10 pt-3"><h4 className="text-[11px] font-semibold uppercase tracking-wider text-indigo-200">Experience sharing</h4><div className="mt-2 grid grid-cols-2 gap-2">{[{label:"Workshops & sessions",count:2,tone:"text-teal-300"},{label:"Judging panel",count:1,tone:"text-sky-300"}].map(g=><div key={g.label} className="award-metric rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"><div className={cn("text-2xl font-bold leading-none tabular-nums",g.tone)}><span className="sr-only">{g.count}</span><span aria-hidden="true">{Math.round(g.count*progress)}</span></div><p className="mt-1 text-xs text-slate-300">{g.label}</p></div>)}</div></div>
