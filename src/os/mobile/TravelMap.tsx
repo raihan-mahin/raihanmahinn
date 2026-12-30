@@ -148,6 +148,22 @@ function makeDistricts(features:Feature[]):District[] {
     return {name:order>=0?routeRegions[order]:d.name,path,x,y,order};
   });
 }
+function TravelReflection({ ready }: {ready:boolean}) {
+  const section = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    if (!section.current || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setVisible(true); return; }
+    const observer = new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting && e.intersectionRatio>=.4)){setVisible(true);observer.disconnect();}}, {threshold:.4});
+    observer.observe(section.current);
+    return ()=>observer.disconnect();
+  },[ready]);
+  return <div ref={section} data-revealed={visible} className="travel-reflection mx-4 mt-2 border-t border-border pt-4">
+    <style>{`.travel-reflection[data-revealed=false] .travel-reflection-copy{opacity:0;transform:translateY(14px)}.travel-reflection-copy{transition:opacity .65s ease,transform .65s cubic-bezier(.16,1,.3,1)}.travel-reflection-copy+ .travel-reflection-copy{transition-delay:.12s}@media(prefers-reduced-motion:reduce){.travel-reflection[data-revealed=false] .travel-reflection-copy{opacity:1;transform:none}.travel-reflection-copy{transition:none}}`}</style>
+    <p className="travel-reflection-copy text-lg font-semibold leading-snug">I travel to understand people.</p><p className="travel-reflection-copy mt-2 text-sm leading-relaxed text-muted-foreground">Every conversation, local road and shared meal helps me understand how people live, think and connect. Exploring Bangladesh gives me a richer perspective on the people behind the audiences I work with.</p>
+  </div>;
+}
+
 function DistrictJourney(){
   const [districts,setDistricts]=useState<District[]>([]);
   const [failure,setFailure]=useState(false);
@@ -166,7 +182,7 @@ function DistrictJourney(){
   useEffect(()=>{
     if(!playing||!visited.length)return;
     if(count>=visited.length){setPlaying(false);return;}
-    const timer=window.setTimeout(()=>setCount(c=>Math.min(visited.length,c+1)),count===0?380:480);
+    const timer=window.setTimeout(()=>setCount(c=>Math.min(visited.length,c+1)),count===0?300:365);
     return()=>window.clearTimeout(timer);
   },[count,playing,visited.length]);
   const current=playing?visited[Math.max(0,count-1)]:visited.find(d=>d.name===focus);
@@ -179,7 +195,7 @@ function DistrictJourney(){
   const finish=()=>{setPlaying(false);setCount(visited.length);setFocus(null)};
   const choose=(d:District)=>{if(d.order<0)return;finish();setFocus(d.name)};
   return <section aria-label="Bangladesh district journey" className="relative overflow-hidden bg-background text-foreground">
-    <style>{`@keyframes district-pulse{0%{r:8;opacity:.8}100%{r:29;opacity:0}} @keyframes district-name{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}} .district-name{animation:district-name .35s ease both}.district-fill{transition:fill .36s ease,stroke .36s ease}.district-camera{transition:transform .45s cubic-bezier(.2,.8,.2,1)}.district-pulse{animation:district-pulse 1.2s ease-out infinite}@media(prefers-reduced-motion:reduce){.district-camera,.district-fill{transition:none}.district-pulse,.district-name{animation:none}}`}</style>
+    <style>{`@keyframes district-pulse{0%{r:8;opacity:.8}100%{r:29;opacity:0}} @keyframes district-name{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}} .district-name{animation:district-name .35s ease both}.district-fill{transition:fill .28s ease,stroke .28s ease}.district-camera{transition:transform .34s cubic-bezier(.2,.8,.2,1)}.district-pulse{animation:district-pulse 1.2s ease-out infinite}@media(prefers-reduced-motion:reduce){.district-camera,.district-fill{transition:none}.district-pulse,.district-name{animation:none}}`}</style>
     <div className="flex items-end justify-between gap-3 px-4 pb-1 pt-1">
       <div><div className="text-xs font-semibold uppercase tracking-widest text-teal-400">Bangladesh explored</div><div className="mt-1 flex items-baseline gap-2"><strong className="text-[54px] font-black leading-none tracking-tight tabular-nums text-teal-400">{percentage}%</strong><span className="text-sm font-medium text-muted-foreground">{count} / 64 districts</span></div></div>
       <button type="button" onClick={()=>setRun(r=>r+1)} disabled={!districts.length} className="mb-2 flex items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-xs font-semibold" aria-label="Replay district journey"><RotateCcw size={15}/>Replay</button>
@@ -202,7 +218,7 @@ function DistrictJourney(){
       <p className="px-4 pb-3 text-[10px] text-muted-foreground">Coverage is by district count, not land area. Map reveal order is illustrative. <a href="https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM2/" target="_blank" rel="noreferrer" className="underline">Boundaries: geoBoundaries · BBS/OCHA · CC BY 3.0 IGO</a></p>
       {failure&&districts.length>0&&<p role="status" className="px-4 text-xs text-amber-500">Some marked districts could not be matched.</p>}
     </div>
-    <div className="mx-4 mt-2 border-t border-border pt-4"><p className="text-lg font-semibold leading-snug">I travel to listen, not just to see.</p><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Every conversation, local road and shared meal helps me understand how people live, think and connect. Exploring Bangladesh gives me a richer perspective on the people behind the audiences I work with.</p></div>
+    <TravelReflection ready={districts.length>0||failure}/>
     <div className="mx-4 mt-5"><h3 className="text-base font-semibold">Visited districts</h3><div className="mt-2 flex flex-wrap gap-1.5">{visited.map(d=><button key={d.name} type="button" onClick={()=>choose(d)} className={"rounded-full px-2.5 py-1 text-xs "+(d.name===focus?"bg-teal-400 text-slate-950":"bg-secondary text-foreground")}>{d.name}</button>)}</div></div>
   </section>
 }

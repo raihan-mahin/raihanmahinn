@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Portrait } from "../Portrait";
+import { legendLogo } from "@/data/personalAssets";
 import { useRef, useState, type TouchEvent } from "react";
 import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight, Instagram, MapPinned } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -83,17 +84,17 @@ function IOSLock() {
 
 type PortfolioApp = "work" | "playbook" | "map";
 
-function Grid({ ids, linkedIn = false, behance = false, social = false, replaceMusic = false, onPortfolio, onTravel }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; social?: boolean; replaceMusic?: boolean; onPortfolio?: (app: PortfolioApp) => void; onTravel?: () => void }) {
+function Grid({ ids, linkedIn = false, behance = false, social = false, replaceMusic = false, messagesLast = false, onPortfolio, onTravel }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; social?: boolean; replaceMusic?: boolean; messagesLast?: boolean; onPortfolio?: (app: PortfolioApp) => void; onTravel?: () => void }) {
   const os = useOS();
   const tileClass = "flex h-auto min-h-[80px] min-w-0 flex-col items-center justify-start gap-1 rounded-none p-0 animate-ios-zoom active:scale-90 hover:bg-transparent [&_svg]:size-[60px]";
   const tileLabel = "text-shadow-soft max-w-full truncate text-[12px] font-medium text-chrome-foreground";
   return <div className="mahin-grid grid w-full shrink-0 snap-center grid-cols-4 content-start gap-x-3 gap-y-2 px-5">
-    {ids.map(id => id === "music" && replaceMusic ? <Button key={id} variant="ghost" asChild className={tileClass}><a aria-label="WhatsApp" href="https://wa.me/8801937676140" target="_blank" rel="noreferrer"><span className="grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-[#1fae61] text-white shadow-md"><img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="" className="size-9 object-contain" /></span><span className={tileLabel}>WhatsApp</span></a></Button> : <Button variant="ghost" key={id} onClick={() => os.open(id)} className={tileClass}><AppIcon id={id} className="size-[60px] shrink-0" /><span className={tileLabel}>{label(id)}</span></Button>)}
+    {ids.map(id => id === "messages" && onTravel ? <Button key={id} variant="ghost" onClick={onTravel} className={tileClass}><span className="grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br from-teal-300 via-emerald-600 to-sky-800 text-white shadow-md"><MapPinned className="!size-8" strokeWidth={1.8}/></span><span className={tileLabel}>Map</span></Button> : id === "music" && replaceMusic ? <Button key={id} variant="ghost" asChild className={tileClass}><a aria-label="WhatsApp" href="https://wa.me/8801937676140" target="_blank" rel="noreferrer"><span className="grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-[#1fae61] text-white shadow-md"><img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="" className="size-9 object-contain" /></span><span className={tileLabel}>WhatsApp</span></a></Button> : <Button variant="ghost" key={id} onClick={() => os.open(id)} className={tileClass}><AppIcon id={id} className="size-[60px] shrink-0" /><span className={tileLabel}>{label(id)}</span></Button>)}
     {onPortfolio && ([["playbook", "Playbook", BookOpen, "from-amber-500 to-orange-700"]] as const).map(([id, name, Icon, color]) => <Button key={id} variant="ghost" onClick={() => onPortfolio(id)} className={tileClass}><span className={cn("grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br text-white shadow-md", color)}><Icon className="!size-7" strokeWidth={1.8} /></span><span className={tileLabel}>{name}</span></Button>)}
     {linkedIn && <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[60px] shrink-0 items-center justify-center"><span className="linkedin-icon">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>}
     {behance && <Button variant="ghost" asChild className={tileClass}><a aria-label="Behance" href="https://www.behance.net/raihanmahin" target="_blank" rel="noreferrer"><span className="grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-blue-600 text-[23px] font-bold tracking-tight text-white shadow-md">Bē</span><span className={tileLabel}>Behance</span></a></Button>}
     {social && ([{name:"GitHub",href:"https://github.com/raihan-mahin",logo:"https://cdn.simpleicons.org/github/ffffff",color:"bg-slate-950 border border-white/15"},{name:"Facebook",href:"https://www.facebook.com/raihan.mahin.779",logo:"https://cdn.simpleicons.org/facebook/ffffff",color:"bg-[#1877f2]"},{name:"Instagram",href:"https://www.instagram.com/sarcastic_plastic_/",logo:"",color:"bg-gradient-to-tr from-amber-400 via-pink-600 to-violet-700"}]).map(({name,href,logo,color}) => <Button key={name} variant="ghost" asChild className={tileClass}><a aria-label={name} href={href} target="_blank" rel="noreferrer"><span className={cn("grid size-[60px] shrink-0 place-items-center rounded-[15px] text-white shadow-md",color)}>{logo ? <img src={logo} alt="" className="size-9 object-contain" /> : <Instagram className="!size-8" strokeWidth={1.9}/>}</span><span className={tileLabel}>{name}</span></a></Button>)}
-    {onTravel && <Button variant="ghost" onClick={onTravel} className={tileClass}><span className="grid size-[60px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br from-teal-300 via-emerald-600 to-sky-800 text-white shadow-md"><MapPinned className="!size-8" strokeWidth={1.8}/></span><span className={tileLabel}>Map</span></Button>}
+    {messagesLast && <Button key="messages-last" variant="ghost" onClick={() => os.open("messages")} className={tileClass}><AppIcon id="messages" className="size-[60px] shrink-0" /><span className={tileLabel}>{label("messages")}</span></Button>}
   </div>;
 }
 
@@ -123,6 +124,16 @@ const portfolioMotion = `
 .mahin-card[data-open=true] {border-color:rgba(129,140,248,.55);box-shadow:0 8px 24px rgba(30,41,99,.15)}
 .mahin-card > button,.mahin-filter button {transition:background-color .22s,transform .19s,color .22s,border-color .22s}
 .mahin-card > button:active,.mahin-filter button:active {transform:scale(.985)}
+
+@keyframes playbook-card-in{0%{opacity:0;transform:translateY(22px) translateX(var(--slide,14px)) scale(.96)}65%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:none}}
+@keyframes playbook-example-in{0%{opacity:0;transform:translateY(12px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes playbook-icon-in{0%{transform:rotate(-12deg) scale(.8)}65%{transform:rotate(5deg) scale(1.1)}100%{transform:none}}
+.mahin-playbook-card{--slide:14px;animation:playbook-card-in .7s cubic-bezier(.18,.85,.25,1) both;animation-delay:calc(var(--play-i,0)*75ms)}
+.mahin-playbook-card:nth-child(even){--slide:-14px}.mahin-playbook-card>button>span:first-child{animation:playbook-icon-in .65s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--play-i,0)*75ms + 120ms)}
+.mahin-playbook-card[data-open=true] .mahin-playbook-principle{animation:playbook-example-in .5s .06s ease both}.mahin-playbook-card[data-open=true] .mahin-playbook-example{animation:playbook-example-in .6s .14s cubic-bezier(.16,1,.3,1) both}
+.mahin-playbook-card[data-open=true]{border-color:rgba(251,146,60,.65);box-shadow:0 8px 24px rgba(251,146,60,.09)}
+@media(prefers-reduced-motion:reduce){.mahin-playbook-card,.mahin-playbook-card>button>span:first-child,.mahin-playbook-card[data-open=true] .mahin-playbook-principle,.mahin-playbook-card[data-open=true] .mahin-playbook-example{animation:none}}
+
 .mahin-disclosure {display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .34s cubic-bezier(.16,1,.3,1),opacity .24s ease}
 .mahin-disclosure > div {min-height:0;overflow:hidden}
 .mahin-disclosure[data-open=true] {grid-template-rows:1fr;opacity:1}
@@ -183,9 +194,9 @@ function IOSHome() {
               <span className="text-center text-[12px] font-medium text-chrome-foreground text-shadow-soft">Project</span>
               </div>
             </section>
-            <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar" && id !== "finder"), "awards"]} onPortfolio={setPortfolioApp} replaceMusic linkedIn />
+            <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar" && id !== "finder"), "awards"]} onPortfolio={setPortfolioApp} onTravel={() => setPortfolioApp("map")} replaceMusic linkedIn />
           </div>
-          <div className="w-full shrink-0 snap-start pt-3 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar" || id === "music" || id === "finder")} behance social onTravel={() => setPortfolioApp("map")} /></div>
+          <div className="w-full shrink-0 snap-start pt-3 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar" || id === "music" || id === "finder")} behance social messagesLast /></div>
         </div>
         <div className="mb-[3px] flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
@@ -220,7 +231,7 @@ function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; on
       {isWork ? <div className="space-y-3">
         {experience.map(item => <article key={item.id} data-open={expanded === item.id} className="mahin-card overflow-hidden rounded-2xl border border-border bg-card">
           <button type="button" aria-expanded={expanded === item.id} onClick={() => toggle(item.id)} className="flex w-full items-center gap-3 p-4 text-left">
-            <span className={cn("grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl font-bold", item.id === "bizlearner" || item.org === "X Integrated Marketing Agency" ? "bg-white" : "border border-border bg-muted text-muted-foreground")}>{item.id === "bizlearner" ? <img src="/media/logos/unilever.jpg" alt="" className="size-full object-contain p-1" /> : item.org === "X Integrated Marketing Agency" ? <img src="https://images.contactout.com/companies/8ad515ca2c0de861a9d8fef2ef6be4db" alt="" referrerPolicy="no-referrer" className="size-full object-contain" /> : item.org === "XYZ Agency" ? null : item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
+            <span className={cn("grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl font-bold", item.id === "bizlearner" || item.org === "X Integrated Marketing Agency" || item.id === "legend" ? "bg-white" : "border border-border bg-muted text-muted-foreground")}>{item.id === "bizlearner" ? <img src="/media/logos/unilever.jpg" alt="" className="size-full object-contain p-1" /> : item.org === "X Integrated Marketing Agency" ? <img src="https://images.contactout.com/companies/8ad515ca2c0de861a9d8fef2ef6be4db" alt="" referrerPolicy="no-referrer" className="size-full object-contain" /> : item.id === "legend" ? <img src={legendLogo} alt="Legend International School logo" className="size-full object-contain" style={{transform:"scale(3.05)",transformOrigin:"17.5% 50%",position:"relative",left:"32.5%"}}/> : item.org === "XYZ Agency" ? null : item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
             <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.id === "bizlearner" ? "Unilever Bangladesh" : item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.id === "bizlearner" ? "BizLearner – Marketing" : item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period === item.type ? item.period : `${item.period} · ${item.type}`}</span></span>
             <ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === item.id && "rotate-90")} />
           </button>
@@ -235,9 +246,9 @@ function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; on
           {["All","Research","Strategy","Creative","Execution","Learning"].map(group => <button key={group} type="button" aria-pressed={filter === group} onClick={() => { setFilter(group); setExpanded(null); }} className={cn("shrink-0 rounded-full border px-3 py-2 text-xs font-medium", filter === group ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>{group}</button>)}
         </div>
         <div key={filter} className="space-y-3">
-          {plays.filter(play => filter === "All" || play[1] === filter).map(([title, group, principle, example]) => <article key={title} data-open={expanded === title} className="mahin-card overflow-hidden rounded-2xl border border-border bg-card">
+          {plays.filter(play => filter === "All" || play[1] === filter).map(([title, group, principle, example], index) => <article key={title} data-open={expanded === title} className="mahin-card mahin-playbook-card overflow-hidden rounded-2xl border border-border bg-card" style={{animationDelay:Math.min(index,6)*75+"ms"}}>
             <button type="button" aria-expanded={expanded === title} onClick={() => toggle(title)} className="flex w-full items-center gap-3 p-4 text-left"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-500/15 text-orange-400"><BookOpen size={20} /></span><span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group}</span><strong className="mt-1 block text-base leading-tight">{title}</strong></span><ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === title && "rotate-90")} /></button>
-            <div className="mahin-disclosure" data-open={expanded === title} aria-hidden={expanded !== title}><div><div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed"><p>{principle}</p><div className="rounded-xl bg-muted p-3"><p className="mb-1 text-xs font-semibold text-muted-foreground">In practice</p><p>{example}</p></div></div></div></div>
+            <div className="mahin-disclosure" data-open={expanded === title} aria-hidden={expanded !== title}><div><div className="space-y-3 border-t border-border px-4 pb-4 pt-3 text-sm leading-relaxed"><p className="mahin-playbook-principle">{principle}</p><div className="mahin-playbook-example rounded-xl bg-muted p-3"><p className="mb-1 text-xs font-semibold text-muted-foreground">In practice</p><p>{example}</p></div></div></div></div>
           </article>)}
         </div>
       </>}

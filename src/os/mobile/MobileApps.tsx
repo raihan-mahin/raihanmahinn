@@ -1,12 +1,14 @@
 export { IOSNotes } from "./IOSNotes";
 export { IOSFiles } from "./IOSFiles";
 import { Button } from "@/components/ui/button";
+import { legendLogo } from "@/data/personalAssets";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { CampaignDestination, ProjectGallery, StoryText } from "../ProjectStory";
 import { ProjectCover, coverFrame } from "../ProjectCover";
 import { CollectionCover, collectionFrame } from "../CollectionCover";
 import { RecruiterContent } from "../RecruiterContent";
 import { BrandStrip } from "../BrandLogo";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { ChevronLeft, ChevronRight, Search, Folder, Check, ExternalLink, Star, Layers, PanelsTopLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import wallpaper from "@/assets/wallpaper-indigo.jpg";
@@ -102,7 +104,8 @@ function ProjectDetail({ p, back, onBack }: { p: Project; back: string; onBack: 
     <IOSPage title="" backLabel={back} onBack={onBack} large={false} photos>
       <div className="px-4 pb-12 pt-2">
         <CampaignHero p={p}/>
-        {p.images.length > 0 && <div className="mb-5"><ProjectGallery project={p}/></div>}
+        {p.id === "legend" && <div className="relative mb-5 aspect-[3/1] overflow-hidden rounded-xl bg-white"><img src={legendLogo} alt="Legend International School logo" className="absolute left-0 top-1/2 w-full -translate-y-1/2"/></div>}
+        {p.id !== "pureit-transition" && p.images.length > 0 && <div className="mb-5"><ProjectGallery project={p}/></div>}
         <StoryText project={p}/>
       </div>
     </IOSPage>
@@ -172,29 +175,64 @@ function AwardOverview({ items, onOpen }: { items: Project[]; onOpen: (id: strin
     { label: "Finalist", count: items.filter(p => /finalist/i.test(p.badge ?? "")).length, tone: "text-indigo-300" },
   ];
   const [progress, setProgress] = useState(0);
+  const awardSection = useRef<HTMLElement>(null);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setProgress(1); return; }
     let first: number | undefined, frame = 0;
-    const tick = (now: number) => { first ??= now; const t = Math.min((now-first)/950,1); setProgress(1-Math.pow(1-t,3)); if(t<1) frame=requestAnimationFrame(tick); };
-    frame=requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    const tick = (now: number) => { first ??= now; const t = Math.min((now-first)/1400,1); setProgress(1-Math.pow(1-t,3)); if(t<1) frame=requestAnimationFrame(tick); };
+    const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(entries=>{ if(entries.some(e=>e.isIntersecting)){observer?.disconnect();frame=requestAnimationFrame(tick);}}, {threshold:.18}) : null;
+    if (observer && awardSection.current) observer.observe(awardSection.current); else frame=requestAnimationFrame(tick);
+    return () => {observer?.disconnect();cancelAnimationFrame(frame);};
   }, []);
   const featured = items[0];
-  return <section className="mb-6 space-y-4" aria-label="Awards overview">
+  return <section ref={awardSection} className="mb-6 space-y-4" aria-label="Awards overview">
     <style>{`
-      @keyframes awards-rise {from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-      .award-metric{animation:awards-rise .45s cubic-bezier(.16,1,.3,1) both}.award-metric:nth-child(2){animation-delay:70ms}.award-metric:nth-child(3){animation-delay:140ms}.award-metric:nth-child(4){animation-delay:210ms}
-      .award-feature{animation:awards-rise .65s .33s cubic-bezier(.16,1,.3,1) both}
-      @media(prefers-reduced-motion:reduce){.award-metric,.award-feature{animation:none}}
+      @keyframes awards-rise {0%{opacity:0;transform:translateY(22px) scale(.96)}65%{opacity:1;transform:translateY(-3px) scale(1.015)}100%{opacity:1;transform:none}}
+      @keyframes awards-shimmer {0%{transform:translateX(-80%) rotate(-18deg);opacity:0}20%{opacity:.55}100%{transform:translateX(150%) rotate(-18deg);opacity:0}}
+      .award-overview-card{position:relative;isolation:isolate;overflow:hidden;animation:awards-rise .6s cubic-bezier(.2,.8,.2,1) both}.award-overview-card:before{content:"";position:absolute;inset:-30% 0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(129,140,248,.22),transparent);animation:awards-shimmer 1.5s .15s ease-out both}
+      .award-metric{animation:awards-rise .7s cubic-bezier(.16,1,.3,1) both}.award-metric:nth-child(1){animation-delay:120ms}.award-metric:nth-child(2){animation-delay:240ms}.award-metric:nth-child(3){animation-delay:360ms}.award-metric:nth-child(4){animation-delay:480ms}
+      .award-feature{animation:awards-rise .75s .48s cubic-bezier(.16,1,.3,1) both}
+      @media(prefers-reduced-motion:reduce){.award-overview-card,.award-overview-card:before,.award-metric,.award-feature{animation:none}}
     `}</style>
-    <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-4 text-white">
-      <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-widest text-indigo-200">National competitions</span><Star className="text-amber-300" size={19}/></div>
+    <div className="award-overview-card rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-4 text-white">
+      <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-widest text-indigo-200">National competitions</span></div>
       <div className="mt-2 flex items-baseline gap-2"><strong className="text-4xl font-bold tabular-nums"><span className="sr-only">{groups.slice(0,3).reduce((sum,g)=>sum+g.count,0)}</span><span aria-hidden="true">{Math.round(groups.slice(0,3).reduce((sum,g)=>sum+g.count,0)*progress)}</span></strong><span className="text-sm font-medium text-slate-300">national podiums</span></div>
       <div className="mt-3 grid grid-cols-2 gap-2">{groups.map(g => <div key={g.label} className="award-metric rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"><div className={cn("text-2xl font-bold leading-none tabular-nums",g.tone)}><span className="sr-only">{g.count}</span><span aria-hidden="true">{Math.round(g.count*progress)}</span></div><p className="mt-1 text-xs text-slate-300">{g.label}</p></div>)}</div>
       <div className="mt-4 border-t border-white/10 pt-3"><h4 className="text-[11px] font-semibold uppercase tracking-wider text-indigo-200">Experience sharing</h4><div className="mt-2 grid grid-cols-2 gap-2">{[{label:"Workshops & sessions",count:2,tone:"text-teal-300"},{label:"Judging panel",count:1,tone:"text-sky-300"}].map(g=><div key={g.label} className="award-metric rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"><div className={cn("text-2xl font-bold leading-none tabular-nums",g.tone)}><span className="sr-only">{g.count}</span><span aria-hidden="true">{Math.round(g.count*progress)}</span></div><p className="mt-1 text-xs text-slate-300">{g.label}</p></div>)}</div></div>
     </div>
     {featured && <button type="button" className="award-feature block w-full overflow-hidden rounded-2xl border border-border bg-card text-left transition-transform active:scale-[.98]" onClick={()=>onOpen(featured.id)} aria-label={"View photos from " + featured.title}><div className="h-[37dvh] min-h-[200px] max-h-[320px] overflow-hidden bg-secondary"><ProjectCover project={featured}/></div><div className="flex items-center justify-between gap-2 px-3 py-3"><div><p className="text-sm font-semibold">{featured.title}</p><p className="mt-0.5 text-xs text-muted-foreground">{featured.badge}</p></div><ChevronRight size={18}/></div></button>}
     <h3 className="text-lg font-bold">Competition gallery</h3>
+  </section>;
+}
+
+type CreativeImage = { src: string; title: string; fallback?: string; link?: string };
+function CreativeGallery({ ids }: { ids: string[] }) {
+  const [selected, setSelected] = useState<CreativeImage | null>(null);
+  const victory: CreativeImage[] = [
+    { title: "Lifebuoy · Victory Day", src: "/media/xyz-agency/lifebuoy-victory-day.webp" },
+    { title: "Surf Excel · Victory Day", src: "/media/xyz-agency/surf-excel-victory-day.webp" },
+    { title: "Dove · Victory Day", src: "/media/xyz-agency/dove-victory-day.webp" },
+  ];
+  const projects = albumItems(ids);
+  const otherImages = projects.flatMap(p => p.images.map((src, i) => ({ src, title: p.captions?.[i] ?? p.title, fallback: p.artworkFallback, link: p.link })));
+  const seen = new Set<string>();
+  const images = [...victory, ...otherImages].filter(image => { if (seen.has(image.src)) return false; seen.add(image.src); return true; });
+  const fallback = (e: SyntheticEvent<HTMLImageElement>, image: CreativeImage) => {
+    if (image.fallback && !e.currentTarget.src.endsWith(image.fallback)) e.currentTarget.src = image.fallback;
+  };
+  return <section aria-label="Campaigns and creative artwork" className="pb-4">
+    <div className="grid grid-cols-2 items-start gap-x-2.5 gap-y-3">
+      {images.map(image => <button key={image.src} type="button" aria-label={"View " + image.title} className="block min-w-0 overflow-hidden rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary active:opacity-80" onClick={() => setSelected(image)}>
+        <img src={image.src} alt={image.title} loading={victory.some(v => v.src === image.src) ? "eager" : "lazy"} decoding="async" onError={e => fallback(e, image)} className="block h-auto w-full object-contain"/>
+      </button>)}
+    </div>
+    {projects.filter(p => !p.images.length && p.link).map(p => <a key={p.id} className="mt-4 flex items-center justify-between gap-2 text-sm text-primary" href={p.link} target="_blank" rel="noreferrer">{p.title} <ExternalLink size={15}/></a>)}
+    <Dialog open={selected !== null} onOpenChange={open => { if (!open) setSelected(null); }}>
+      <DialogContent className="native-dark z-[9500] flex max-h-[92dvh] w-[calc(100vw-20px)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
+        {selected && <><header className="shrink-0 border-b border-border py-3 pl-4 pr-10"><DialogTitle className="text-sm">{selected.title}</DialogTitle><DialogDescription className="sr-only">Full, uncropped campaign artwork.</DialogDescription></header>
+          <div className="min-h-0 overflow-y-auto overscroll-contain"><img src={selected.src} alt={selected.title} onError={e => fallback(e, selected)} className="block h-auto w-full object-contain"/>{selected.link && <a className="block p-4 text-center text-sm text-primary" href={selected.link} target="_blank" rel="noreferrer">View on Behance</a>}</div></>}
+      </DialogContent>
+    </Dialog>
   </section>;
 }
 
@@ -220,7 +258,7 @@ export function IOSPhotos({ onHome, initial, initialAlbum, initialPid }: { onHom
   return <div className="native-dark photos-native absolute inset-0">
     {p ? <ProjectDetail p={p} back={root && directCollectionProject[root] === p.id ? "Collections" : a?.title ?? r?.id ?? tab} onBack={back}/> : <IOSPage title={searching ? "Search" : a?.title ?? r?.id ?? tab} backLabel={root ? "Collections" : "Home"} onBack={back} photos>
       <div className="px-4 pb-36">
-        {searching ? <><label className="mb-5 flex h-11 items-center gap-2 rounded-lg bg-secondary px-3"><Search size={18}/><input autoFocus aria-label="Search Photos" placeholder={root === "Awards & Achievements" ? "Search awards" : "Search work"} value={q} onChange={e => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" /></label>{itemGrid(results, root === "Awards & Achievements")}{!results.length && <p className="py-10 text-center text-muted-foreground">No results</p>}</> : root === "Awards & Achievements" ? <><AwardOverview items={awardItems} onOpen={setPid}/>{itemGrid(awardItems.slice(1), true)}<section aria-label="Workshops, Judging & Mentorship" className="mt-10 border-t border-border pt-6"><h3 className="mb-2 text-[22px] font-bold leading-tight">Workshops, Judging &amp; Mentorship</h3><p className="mb-5 text-sm text-muted-foreground">Sharing practical competition and marketing experience.</p>{itemGrid(experienceEvents, true)}</section></> : r ? r.albums && !a ? collections(r.albums, setAlbum) : itemGrid(albumItems(a?.ids ?? rootIds(r))) : tab === "Library" ? itemGrid(workProjects) : <>
+        {searching ? <><label className="mb-5 flex h-11 items-center gap-2 rounded-lg bg-secondary px-3"><Search size={18}/><input autoFocus aria-label="Search Photos" placeholder={root === "Awards & Achievements" ? "Search awards" : "Search work"} value={q} onChange={e => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" /></label>{itemGrid(results, root === "Awards & Achievements")}{!results.length && <p className="py-10 text-center text-muted-foreground">No results</p>}</> : root === "Awards & Achievements" ? <><AwardOverview items={awardItems} onOpen={setPid}/>{itemGrid(awardItems.slice(1), true)}<section aria-label="Workshops, Judging & Mentorship" className="mt-10 border-t border-border pt-6"><h3 className="mb-2 text-[22px] font-bold leading-tight">Workshops, Judging &amp; Mentorship</h3><p className="mb-5 text-sm text-muted-foreground">Sharing practical competition and marketing experience.</p>{itemGrid(experienceEvents, true)}</section></> : r?.id === "Campaigns & Creative" ? <CreativeGallery ids={rootIds(r)}/> : r ? r.albums && !a ? collections(r.albums, setAlbum) : itemGrid(albumItems(a?.ids ?? rootIds(r))) : tab === "Library" ? itemGrid(workProjects) : <>
           <div className="mb-3 flex items-center justify-between"><h2 className="text-[20px] font-semibold">Projects</h2><Button variant="ghost" className="h-11 px-0 text-primary" onClick={() => { setTab("Library"); setRoot(null); setAlbum(null); }}>See All <ChevronRight size={18}/></Button></div>
           {collections(workRoots.map(x => ({ id: x.id, title: x.id === "Brand Strategy & Transition" ? "Unilever Bangladesh" : x.id, ids: rootIds(x), cover: x.cover, coverStyle: x.coverStyle, gradient: x.gradient })), id => { const c = resolvePhotoCategory(id); setRoot(c); setAlbum(null); setPid(directCollectionProject[c] ?? null); })}
           <button type="button" className="mb-5 mt-10 flex w-full items-center justify-between gap-2 text-left text-[25px] font-bold leading-tight" onClick={() => {setRoot("Awards & Achievements");setAlbum(null);setPid(null);}}>Awards &amp; Achievements <ChevronRight size={22} className="shrink-0 text-primary"/></button>
