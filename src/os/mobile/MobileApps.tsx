@@ -33,7 +33,7 @@ export function IOSPage({ title, backLabel, onBack, right, children, large = tru
         <div className="h-11" aria-hidden />
         <div className="relative flex h-11 items-center px-1">
           <button onClick={onBack} className="flex min-h-11 items-center pr-3 text-[17px] text-primary"><ChevronLeft size={28} strokeWidth={2.4} /><span className="-ml-0.5 max-w-28 truncate">{backLabel}</span></button>
-          {photos && large ? <div aria-hidden className={cn("pointer-events-none absolute inset-x-24 truncate text-center text-[17px] font-semibold", !scrolled && "opacity-0")}>{title}</div> : <h1 className={cn("pointer-events-none absolute inset-x-24 truncate text-center text-[17px] font-semibold transition-opacity", large && !scrolled ? "opacity-0" : "opacity-100")}>{title}</h1>}
+          {photos && large ? <div aria-hidden className={cn("pointer-events-none absolute inset-x-24 truncate text-center text-[17px] font-semibold", !scrolled && "opacity-0")}>{title === "Awards & Achievements" ? "Awards" : title}</div> : <h1 className={cn("pointer-events-none absolute inset-x-24 truncate text-center text-[17px] font-semibold transition-opacity", large && !scrolled ? "opacity-0" : "opacity-100")}>{title}</h1>}
           <div className="ml-auto flex items-center pr-3">{right}</div>
         </div>
       </div>
@@ -95,6 +95,40 @@ function ProjectDetail({ p, back, onBack }: { p: Project; back: string; onBack: 
   );
 }
 
+
+function AwardOverview({ items, onOpen }: { items: Project[]; onOpen: (id: string) => void }) {
+  const groups = [
+    { label: "Champions", count: items.filter(p => /^champion/i.test(p.badge ?? "")).length, tone: "text-amber-300" },
+    { label: "1st runner-up", count: items.filter(p => /^(1st|first) runner/i.test(p.badge ?? "")).length, tone: "text-slate-200" },
+    { label: "2nd runner-up", count: items.filter(p => /^(2nd|second) runner/i.test(p.badge ?? "")).length, tone: "text-orange-300" },
+    { label: "Finalist", count: items.filter(p => /finalist/i.test(p.badge ?? "")).length, tone: "text-indigo-300" },
+  ];
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setProgress(1); return; }
+    let first: number | undefined, frame = 0;
+    const tick = (now: number) => { first ??= now; const t = Math.min((now-first)/950,1); setProgress(1-Math.pow(1-t,3)); if(t<1) frame=requestAnimationFrame(tick); };
+    frame=requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const featured = items[0];
+  return <section className="mb-6 space-y-4" aria-label="Awards overview">
+    <style>{`
+      @keyframes awards-rise {from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+      .award-metric{animation:awards-rise .45s cubic-bezier(.16,1,.3,1) both}.award-metric:nth-child(2){animation-delay:70ms}.award-metric:nth-child(3){animation-delay:140ms}.award-metric:nth-child(4){animation-delay:210ms}
+      .award-feature{animation:awards-rise .65s .33s cubic-bezier(.16,1,.3,1) both}
+      @media(prefers-reduced-motion:reduce){.award-metric,.award-feature{animation:none}}
+    `}</style>
+    <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-4 text-white">
+      <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-widest text-indigo-200">National competitions</span><Star className="text-amber-300" size={19}/></div>
+      <div className="mt-2 flex items-baseline gap-2"><strong className="text-4xl font-bold tabular-nums"><span className="sr-only">{groups.slice(0,3).reduce((sum,g)=>sum+g.count,0)}</span><span aria-hidden="true">{Math.round(groups.slice(0,3).reduce((sum,g)=>sum+g.count,0)*progress)}</span></strong><span className="text-sm font-medium text-slate-300">national podiums</span></div>
+      <div className="mt-3 grid grid-cols-2 gap-2">{groups.map(g => <div key={g.label} className="award-metric rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"><div className={cn("text-2xl font-bold leading-none tabular-nums",g.tone)}><span className="sr-only">{g.count}</span><span aria-hidden="true">{Math.round(g.count*progress)}</span></div><p className="mt-1 text-xs text-slate-300">{g.label}</p></div>)}</div>
+    </div>
+    {featured && <button type="button" className="award-feature block w-full overflow-hidden rounded-2xl border border-border bg-card text-left transition-transform active:scale-[.98]" onClick={()=>onOpen(featured.id)} aria-label={"View photos from " + featured.title}><div className="h-[37dvh] min-h-[200px] max-h-[320px] overflow-hidden bg-secondary"><ProjectCover project={featured}/></div><div className="flex items-center justify-between gap-2 px-3 py-3"><div><p className="text-sm font-semibold">{featured.title}</p><p className="mt-0.5 text-xs text-muted-foreground">{featured.badge}</p></div><ChevronRight size={18}/></div></button>}
+    <h3 className="text-lg font-bold">Competition gallery</h3>
+  </section>;
+}
+
 export function IOSPhotos({ onHome, initial, initialAlbum, initialPid }: { onHome: () => void; initial?: ProjectCategory | undefined; initialAlbum?: string | undefined; initialPid?: string | undefined; title?: string }) {
   const found = initialAlbum ? findAlbum(initialAlbum) : undefined;
   const [root, setRoot] = useState<ProjectCategory | null>(found?.root ?? initial ?? null);
@@ -111,16 +145,17 @@ export function IOSPhotos({ onHome, initial, initialAlbum, initialPid }: { onHom
   const collections = (entries: { id: string; title: string; ids: string[]; cover?: string | undefined; coverStyle?: PhotoRoot["coverStyle"]; gradient?: PhotoRoot["gradient"] }[], open: (id: string) => void) => <div className="grid grid-cols-2 gap-x-3 gap-y-7">{entries.map(x => {
     return <Button key={x.id} variant="ghost" className="photos-item h-auto min-w-0 flex-col items-stretch justify-start gap-0 whitespace-normal p-0 text-left" onClick={() => open(x.id)}><div className={`${collectionFrame(x)} overflow-hidden rounded-[12px]`}><CollectionCover collection={x}/></div><p className="mt-2 text-[15px] font-semibold leading-snug">{x.title}</p><p className="mt-1 text-[13px] text-muted-foreground">{x.ids.length} {x.ids.length === 1 ? "item" : "items"}</p></Button>;
   })}</div>;
-  const source = root === "Awards & Achievements" ? albumItems(r ? rootIds(r) : []) : workProjects;
+  const awardItems = albumItems(awards.map(x => `award-${x.id}`));
+  const source = root === "Awards & Achievements" ? awardItems : workProjects;
   const results = source.filter(x => `${x.title} ${x.subtitle} ${x.summary ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   return <div className="native-dark photos-native absolute inset-0">
     {p ? <ProjectDetail p={p} back={root && directCollectionProject[root] === p.id ? "Collections" : a?.title ?? r?.id ?? tab} onBack={back}/> : <IOSPage title={searching ? "Search" : a?.title ?? r?.id ?? tab} backLabel={root ? "Collections" : "Home"} onBack={back} photos>
       <div className="px-4 pb-36">
-        {searching ? <><label className="mb-5 flex h-11 items-center gap-2 rounded-lg bg-secondary px-3"><Search size={18}/><input autoFocus aria-label="Search Photos" placeholder={root === "Awards & Achievements" ? "Search awards" : "Search work"} value={q} onChange={e => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" /></label>{itemGrid(results, root === "Awards & Achievements")}{!results.length && <p className="py-10 text-center text-muted-foreground">No results</p>}</> : r ? r.albums && !a ? collections(r.albums, setAlbum) : itemGrid(albumItems(a?.ids ?? rootIds(r)), root === "Awards & Achievements") : tab === "Library" ? itemGrid(workProjects) : <>
+        {searching ? <><label className="mb-5 flex h-11 items-center gap-2 rounded-lg bg-secondary px-3"><Search size={18}/><input autoFocus aria-label="Search Photos" placeholder={root === "Awards & Achievements" ? "Search awards" : "Search work"} value={q} onChange={e => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" /></label>{itemGrid(results, root === "Awards & Achievements")}{!results.length && <p className="py-10 text-center text-muted-foreground">No results</p>}</> : root === "Awards & Achievements" ? <><AwardOverview items={awardItems} onOpen={setPid}/>{itemGrid(awardItems.slice(1), true)}</> : r ? r.albums && !a ? collections(r.albums, setAlbum) : itemGrid(albumItems(a?.ids ?? rootIds(r))) : tab === "Library" ? itemGrid(workProjects) : <>
           <div className="mb-3 flex items-center justify-between"><h2 className="text-[20px] font-semibold">Projects</h2><Button variant="ghost" className="h-11 px-0 text-primary" onClick={() => { setTab("Library"); setRoot(null); setAlbum(null); }}>See All <ChevronRight size={18}/></Button></div>
           {collections(workRoots.map(x => ({ id: x.id, title: x.id, ids: rootIds(x), cover: x.cover, coverStyle: x.coverStyle, gradient: x.gradient })), id => { const c = resolvePhotoCategory(id); setRoot(c); setAlbum(null); setPid(directCollectionProject[c] ?? null); })}
-          <h3 className="mb-5 mt-12 text-[25px] font-bold leading-tight">Awards & Achievements</h3>
-          {itemGrid(albumItems(awards.map(x => `award-${x.id}`)), true)}
+          <button type="button" className="mb-5 mt-10 flex w-full items-center justify-between gap-2 text-left text-[25px] font-bold leading-tight" onClick={() => {setRoot("Awards & Achievements");setAlbum(null);setPid(null);}}>Awards &amp; Achievements <ChevronRight size={22} className="shrink-0 text-primary"/></button>
+          {itemGrid(awardItems, true)}
         </>}
       </div>
     </IOSPage>}

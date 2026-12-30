@@ -15,7 +15,7 @@ export function CampaignDestination({ project }: { project: Project }) {
 
 function FastFacts({ project }: { project: Project }) {
   const section = useRef<HTMLElement>(null);
-  const animate = project.id === "pureit-transition";
+  const animate = Boolean(project.metrics?.length);
   const [progress, setProgress] = useState(animate ? 0 : 1);
   useEffect(() => {
     if (!animate) return;
@@ -43,8 +43,10 @@ function FastFacts({ project }: { project: Project }) {
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, [animate]);
   const displayValue = (value: string) => {
-    const match = value.match(/^(\d+)(\+?)$/);
-    return animate && match ? Math.round(Number(match[1]) * progress) + match[2] : value;
+    const match = value.match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/);
+    if (!animate || !match || progress >= 1 || /\d/.test(match[3])) return value;
+    const decimals = match[2].split(".")[1]?.length ?? 0;
+    return match[1] + (Number(match[2]) * progress).toFixed(decimals) + match[3];
   };
   return <section ref={section} aria-label="Fast Facts"><h3 className="text-sm font-semibold">Fast Facts</h3><dl className="mt-3 grid grid-cols-2 gap-3">{project.metrics?.map(m => <div key={m.label} className="border-b border-border pb-3"><dt className={cn("text-2xl font-bold", animate && "tabular-nums")}>{animate ? <><span className="sr-only">{m.value}</span><span aria-hidden="true">{displayValue(m.value)}</span></> : m.value}</dt><dd className="text-xs text-muted-foreground">{m.label}</dd></div>)}</dl></section>;
 }

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Portrait } from "../Portrait";
 import { useRef, useState, type TouchEvent } from "react";
-import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight } from "lucide-react";
+import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight, Github, Facebook, Instagram } from "lucide-react";
 import { cn } from "@/lib/utils";
 import wallpaper from "@/assets/wallpaper-indigo.jpg";
 import { profile, highlights, experience } from "@/data/portfolio";
@@ -82,20 +82,22 @@ function IOSLock() {
 
 type PortfolioApp = "work" | "playbook";
 
-function Grid({ ids, linkedIn = false, behance = false, onPortfolio }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; onPortfolio?: (app: PortfolioApp) => void }) {
+function Grid({ ids, linkedIn = false, behance = false, social = false, onPortfolio }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; social?: boolean; onPortfolio?: (app: PortfolioApp) => void }) {
   const os = useOS();
   const tileClass = "flex h-auto min-h-[76px] min-w-0 flex-col items-center justify-start gap-1 rounded-none p-0 animate-ios-zoom active:scale-90 hover:bg-transparent [&_svg]:size-[56px]";
   const tileLabel = "text-shadow-soft max-w-full truncate text-[12px] font-medium text-chrome-foreground";
-  return <div className="grid w-full shrink-0 snap-center grid-cols-4 content-start gap-x-3 gap-y-2 px-5">
+  return <div className="mahin-grid grid w-full shrink-0 snap-center grid-cols-4 content-start gap-x-3 gap-y-2 px-5">
     {ids.map(id => <Button variant="ghost" key={id} onClick={() => os.open(id)} className={tileClass}><AppIcon id={id} className="size-[56px] shrink-0" /><span className={tileLabel}>{label(id)}</span></Button>)}
     {onPortfolio && ([["playbook", "Playbook", BookOpen, "from-amber-500 to-orange-700"]] as const).map(([id, name, Icon, color]) => <Button key={id} variant="ghost" onClick={() => onPortfolio(id)} className={tileClass}><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br text-white shadow-md", color)}><Icon className="!size-7" strokeWidth={1.8} /></span><span className={tileLabel}>{name}</span></Button>)}
     {linkedIn && <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[56px] shrink-0 items-center justify-center"><span className="linkedin-icon translate-x-[4px]">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>}
     {behance && <Button variant="ghost" asChild className={tileClass}><a aria-label="Behance" href="https://www.behance.net/raihanmahin" target="_blank" rel="noreferrer"><span className="grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-blue-600 text-[23px] font-bold tracking-tight text-white shadow-md">Bē</span><span className={tileLabel}>Behance</span></a></Button>}
+    {social && ([{name:"GitHub",href:"https://github.com/raihan-mahin",Icon:Github,color:"bg-slate-950 border border-white/15"},{name:"Facebook",href:"https://www.facebook.com/raihan.mahin.779",Icon:Facebook,color:"bg-[#1877f2]"},{name:"Instagram",href:"https://www.instagram.com/sarcastic_plastic_/",Icon:Instagram,color:"bg-gradient-to-tr from-amber-400 via-pink-600 to-violet-700"}]).map(({name,href,Icon,color}) => <Button key={name} variant="ghost" asChild className={tileClass}><a aria-label={name} href={href} target="_blank" rel="noreferrer"><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] text-white shadow-md",color)}><Icon className="!size-8" strokeWidth={1.9}/></span><span className={tileLabel}>{name}</span></a></Button>)}
   </div>;
 }
 
 
-const portfolioMotion = ` 
+const portfolioMotion = `
+@media(min-height:760px){.mahin-home-page{gap:clamp(12px,2dvh,20px);padding-block:10px 16px}.mahin-home-page > section:first-child{padding-block:14px}.mahin-home-page > section:first-child h2{font-size:24px}.mahin-home-page > section:first-child .grid > *{height:36px}.mahin-home-page > section:nth-child(2){min-height:clamp(190px,28dvh,248px)}.mahin-home-page > .mahin-grid{margin-block:auto;row-gap:18px}} 
 @keyframes mahin-app-in { from {opacity:0; transform:translateY(22px) scale(.97)} to {opacity:1; transform:none} }
 @keyframes mahin-app-out { from {opacity:1;transform:translateY(0) scale(1)} to {opacity:0;transform:translateY(15px) scale(.97)} }
 @keyframes mahin-rise { from {opacity:0; transform:translateY(16px)} to {opacity:1;transform:none} }
@@ -142,7 +144,7 @@ function IOSHome() {
       <div className="relative flex min-h-0 flex-1 flex-col">
         <StatusBar light />
         <div ref={pagesRef} aria-label="Home apps, swipe left or right between pages" tabIndex={0} onScroll={e => { const el = e.currentTarget; if (el.clientWidth) setPage(Math.round(el.scrollLeft / el.clientWidth)); }} className="ios-home-scroll flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none]">
-          <div className="flex w-full shrink-0 snap-start flex-col gap-2 overflow-y-auto pt-1 pb-1 [scrollbar-width:none]">
+          <div className="mahin-home-page flex w-full shrink-0 snap-start flex-col gap-2 overflow-y-auto pt-1 pb-1 [scrollbar-width:none]">
             <section className="home-profile mx-4 shrink-0 rounded-[20px] px-3 py-2.5 text-chrome-foreground">
               <div className="flex items-center gap-2.5"><Portrait className="size-[44px] shrink-0" /><div className="min-w-0"><h2 className="text-[22px] font-bold leading-tight">{profile.shortName}</h2><p className="mt-0.5 text-[12px] leading-snug opacity-75">{profile.headline}</p></div></div>
               <div className="mt-2 grid grid-cols-3 gap-1.5"><Button className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" onClick={() => os.open("recruiter")}>Quick View</Button><Button variant="secondary" className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" onClick={() => os.open("preview")}>Resume</Button><Button variant="secondary" className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" asChild><a href={"mailto:" + profile.email}>Email</a></Button></div>
@@ -170,7 +172,7 @@ function IOSHome() {
             </section>
             <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar"), "awards"]} onPortfolio={setPortfolioApp} />
           </div>
-          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn behance /></div>
+          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn behance social /></div>
         </div>
         <div className="flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
