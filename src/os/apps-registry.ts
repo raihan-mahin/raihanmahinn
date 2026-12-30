@@ -7,7 +7,7 @@ export type AppMeta = { id: AppId; name: string; mobileName?: string; icon: Luci
 export const APPS: Record<AppId, AppMeta> = {
   finder: { id: "finder", name: "Finder", mobileName: "Files", icon: Folder, tile: "ic-finder", w: 900, h: 560 },
   notes: { id: "notes", name: "Notes", icon: StickyNote, tile: "ic-notes", w: 860, h: 560 },
-  messages: { id: "messages", name: "Messages", icon: MessageCircle, tile: "ic-messages", w: 520, h: 600 },
+  messages: { id: "messages", name: "Messages", icon: MessageCircle, tile: "ic-messages", w: 800, h: 560 },
   photos: { id: "photos", name: "Photos", icon: Images, tile: "ic-photos", w: 980, h: 640 },
   preview: { id: "preview", name: "Preview", mobileName: "Resume", icon: FileText, tile: "ic-preview", w: 760, h: 680 },
   terminal: { id: "terminal", name: "Terminal", icon: Terminal, tile: "ic-terminal", w: 680, h: 420 },
