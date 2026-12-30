@@ -48,7 +48,7 @@ export function Dock() {
   return (
     <nav aria-label="Dock" className="fixed bottom-2 left-1/2 z-[8000] max-w-[calc(100vw-12px)] -translate-x-1/2">
       <div onPointerMove={move} onPointerLeave={() => setMx(null)} onPointerCancel={() => setMx(null)}
-        className="glass dock-gloss shadow-soft flex items-end gap-1 overflow-x-auto rounded-[22px] px-1.5 pb-1 pt-1.5 md:overflow-visible">
+        className="dock-gloss flex items-end gap-1 overflow-x-auto rounded-[26px] px-2 pb-1.5 pt-2 md:overflow-visible" style={{background:"linear-gradient(142deg,rgba(238,246,255,.36),rgba(163,192,243,.20) 53%,rgba(150,182,238,.27))",backdropFilter:"blur(36px) saturate(175%)",WebkitBackdropFilter:"blur(36px) saturate(175%)",border:"1px solid rgba(255,255,255,.48)",boxShadow:"inset 0 1px 1px rgba(255,255,255,.62),inset 0 -1px 1px rgba(255,255,255,.12),0 8px 28px rgba(5,15,54,.34)"}}>
         {entries.map((id, index) => {
           const dimensions = { "--dock-size": `${layout.sizes[index]}px`, "--dock-gap": `${DOCK_GAPS[index]}px` } as CSSProperties;
           if (id === "linkedin") return <div key={id} className="dock-item relative mb-1 shrink-0" style={dimensions}>
@@ -61,7 +61,7 @@ export function Dock() {
           return (
             <div key={id} style={dimensions} className={cn("dock-item relative flex shrink-0 flex-col items-center", id === "trash" && "dock-trash")}>
               <Button variant="ghost" onClick={() => click(id)} aria-label={`Open ${APPS[id].name}`}
-                className="dock-target group relative shrink-0 overflow-visible rounded-xl p-0 hover:bg-transparent [&_svg]:size-full">
+                className="dock-target group relative shrink-0 overflow-visible rounded-xl p-0 hover:bg-transparent [&_svg]:size-full" style={{filter:"drop-shadow(0 3px 3px rgba(0,0,0,.17))"}}>
                 <span aria-hidden className="pointer-events-none block size-full">
                   <span className={cn("block size-full", bouncing === id && "animate-bounce-dock")}><AppIcon id={id} className="size-full" /></span>
                 </span>
