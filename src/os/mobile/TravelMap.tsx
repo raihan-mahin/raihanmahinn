@@ -181,10 +181,10 @@ function DistrictJourney(){
   useEffect(()=>{if(!visited.length)return;setFocus(null);if(reduced){setCount(visited.length);setPlaying(false);return;}setCount(0);setPlaying(true);},[visited.length,run,reduced]);
   useEffect(()=>{
     if(!playing||!visited.length)return;
-    if(count>=visited.length){setPlaying(false);return;}
-    const timer=window.setTimeout(()=>setCount(c=>Math.min(visited.length,c+1)),count===0?300:365);
-    return()=>window.clearTimeout(timer);
-  },[count,playing,visited.length]);
+    const duration=3000;let start:number|undefined;let frame=0;let last=0;
+    const tick=(now:number)=>{start??=now;const next=Math.min(visited.length,Math.floor((now-start)/duration*visited.length));if(next!==last){last=next;setCount(next);}if(next<visited.length)frame=requestAnimationFrame(tick);else setPlaying(false);};
+    frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);
+  },[playing,visited.length,run]);
   const current=playing?visited[Math.max(0,count-1)]:visited.find(d=>d.name===focus);
   const percentage=Math.round(count/64*100);
   const zoom=playing&&count>0&&count<visited.length?1.28:1;
@@ -195,7 +195,7 @@ function DistrictJourney(){
   const finish=()=>{setPlaying(false);setCount(visited.length);setFocus(null)};
   const choose=(d:District)=>{if(d.order<0)return;finish();setFocus(d.name)};
   return <section aria-label="Bangladesh district journey" className="relative overflow-hidden bg-background text-foreground">
-    <style>{`@keyframes district-pulse{0%{r:8;opacity:.8}100%{r:29;opacity:0}} @keyframes district-name{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}} .district-name{animation:district-name .35s ease both}.district-fill{transition:fill .28s ease,stroke .28s ease}.district-camera{transition:transform .34s cubic-bezier(.2,.8,.2,1)}.district-pulse{animation:district-pulse 1.2s ease-out infinite}@media(prefers-reduced-motion:reduce){.district-camera,.district-fill{transition:none}.district-pulse,.district-name{animation:none}}`}</style>
+    <style>{`@keyframes district-pulse{0%{r:8;opacity:.8}100%{r:29;opacity:0}} @keyframes district-name{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}} .district-name{animation:district-name .08s ease both}.district-fill{transition:fill .08s ease,stroke .08s ease}.district-camera{transition:transform .13s cubic-bezier(.2,.8,.2,1)}.district-pulse{animation:district-pulse 1.2s ease-out infinite}@media(prefers-reduced-motion:reduce){.district-camera,.district-fill{transition:none}.district-pulse,.district-name{animation:none}}`}</style>
     <div className="flex items-end justify-between gap-3 px-4 pb-1 pt-1">
       <div><div className="text-xs font-semibold uppercase tracking-widest text-teal-400">Bangladesh explored</div><div className="mt-1 flex items-baseline gap-2"><strong className="text-[54px] font-black leading-none tracking-tight tabular-nums text-teal-400">{percentage}%</strong><span className="text-sm font-medium text-muted-foreground">{count} / 64 districts</span></div></div>
       <button type="button" onClick={()=>setRun(r=>r+1)} disabled={!districts.length} className="mb-2 flex items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-xs font-semibold" aria-label="Replay district journey"><RotateCcw size={15}/>Replay</button>

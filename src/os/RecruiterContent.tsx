@@ -23,8 +23,53 @@ function QuickMetrics() {
 }
 
 function QuickSummary() {
-  const phrases = /(brand acquisition|launch campaign materials from scratch)/gi;
-  return <div className="mt-6 space-y-4 text-[14px] leading-relaxed text-muted-foreground">{recruiter.summary.split("\n\n").map((paragraph,i)=><p key={i}>{paragraph.split(phrases).map((part,j)=>j%2 ? <mark key={j} data-qv-reveal data-revealed="false" className="quick-highlight">{part}</mark> : part)}</p>)}</div>;
+  const root = useRef<HTMLDivElement>(null);
+  const phrases = /(brand acquisition|launch campaign materials from scratch|10\+ brands|Marketing degree at NSU)/gi;
+  useEffect(() => {
+    const summary = root.current;
+    if (!summary) return;
+    const marks = Array.from(summary.querySelectorAll<HTMLElement>("[data-quick-mark]"));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let scrollHost: HTMLElement | null = summary.parentElement;
+    while (scrollHost && !/(auto|scroll)/.test(getComputedStyle(scrollHost).overflowY)) scrollHost = scrollHost.parentElement;
+    const host: HTMLElement | Document = scrollHost ?? document;
+    let initialScroll = scrollHost?.scrollTop ?? window.scrollY;
+    let started = false;
+    let timer: number | undefined;
+    let observer: IntersectionObserver | undefined;
+    const queued = new Set<HTMLElement>();
+    const pump = () => {
+      if (timer !== undefined || !queued.size) return;
+      const next = marks.find(mark=>queued.has(mark));
+      if (!next) return;
+      queued.delete(next);
+      next.setAttribute("data-revealed","true");
+      if (reduced) { pump(); return; }
+      timer = window.setTimeout(()=>{timer=undefined;pump();},1120);
+    };
+    const enqueue = (mark: HTMLElement) => {
+      if (mark.getAttribute("data-revealed") !== "true") queued.add(mark);
+    };
+    const begin = () => {
+      if (started) return;
+      started = true;
+      if (typeof IntersectionObserver === "undefined") { marks.forEach(enqueue);pump();return; }
+      observer = new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{if(entry.isIntersecting && entry.intersectionRatio>=.12){enqueue(entry.target as HTMLElement);observer?.unobserve(entry.target);}});
+        pump();
+      },{threshold:[.12,.4]});
+      marks.forEach(mark=>observer?.observe(mark));
+    };
+    const onScroll = () => { if (Math.abs((scrollHost?.scrollTop ?? window.scrollY)-initialScroll)>4) begin(); };
+    const onKey = (event: Event) => { if(["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes((event as KeyboardEvent).key)) begin(); };
+    host.addEventListener("touchstart",begin,{passive:true});
+    host.addEventListener("pointerdown",begin,{passive:true});
+    host.addEventListener("wheel",begin,{passive:true});
+    host.addEventListener("scroll",onScroll,{passive:true});
+    host.addEventListener("keydown",onKey);
+    return ()=>{observer?.disconnect();if(timer!==undefined)window.clearTimeout(timer);host.removeEventListener("touchstart",begin);host.removeEventListener("pointerdown",begin);host.removeEventListener("wheel",begin);host.removeEventListener("scroll",onScroll);host.removeEventListener("keydown",onKey);};
+  },[]);
+  return <div ref={root} className="mt-6 space-y-4 text-[16px] leading-relaxed text-muted-foreground">{recruiter.summary.split("\n\n").map((paragraph,i)=><p key={i}>{paragraph.split(phrases).map((part,j)=>j%2 ? <mark key={j} data-quick-mark data-revealed="false" className="quick-highlight">{part}</mark> : part)}</p>)}</div>;
 }
 
 export function RecruiterContent() {
@@ -36,7 +81,7 @@ export function RecruiterContent() {
     const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.setAttribute("data-revealed","true");observer.unobserve(entry.target);}});},{threshold:.12});targets.forEach(el=>observer.observe(el));return()=>observer.disconnect();
   },[]);
   return <div ref={page} className="recruiter-content mx-auto max-w-2xl px-5 pb-14 pt-5">
-    <style>{`.quick-highlight{color:inherit;background:linear-gradient(transparent 25%,#e8c44b 25%,#e8c44b 95%,transparent 95%);background-size:0% 100%;background-repeat:no-repeat;transition:background-size .85s cubic-bezier(.16,1,.3,1),color .35s ease;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}.quick-highlight[data-revealed=true]{background-size:100% 100%;color:#17212b}.quick-section[data-revealed=false]{opacity:.25;transform:translateY(16px)}.quick-section{transition:opacity .55s ease,transform .55s cubic-bezier(.16,1,.3,1)}@media(prefers-reduced-motion:reduce){.quick-highlight{transition:none;background-size:100% 100%;color:#17212b}.quick-section[data-revealed=false]{opacity:1;transform:none}.quick-section{transition:none}}`}</style>
+    <style>{`.quick-highlight{color:inherit;background:linear-gradient(transparent 25%,#e8c44b 25%,#e8c44b 95%,transparent 95%);background-size:0% 100%;background-repeat:no-repeat;transition:background-size 1s cubic-bezier(.25,.65,.25,1),color .3s .65s ease;font-weight:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}.quick-highlight[data-revealed=true]{background-size:100% 100%;color:#17212b}.quick-section[data-revealed=false]{opacity:.25;transform:translateY(16px)}.quick-section{transition:opacity .55s ease,transform .55s cubic-bezier(.16,1,.3,1)}@media(prefers-reduced-motion:reduce){.quick-highlight{transition:none}.quick-highlight[data-revealed=true]{background-size:100% 100%;color:#17212b}.quick-section[data-revealed=false]{opacity:1;transform:none}.quick-section{transition:none}}`}</style>
     <header className="text-center"><Portrait className="mx-auto size-[100px]" /><p className="mt-5 text-[10px] font-bold tracking-widest text-primary">RECRUITER QUICK VIEW · 30 SECONDS</p><h2 className="mt-2 text-[32px] font-bold">{profile.shortName}</h2><p className="mx-auto mt-1 max-w-sm text-[14px] leading-relaxed text-muted-foreground">{recruiter.subtitle}</p><p className="mt-2 text-xs text-muted-foreground">{profile.location}</p></header>
     <div className="mt-5 grid grid-cols-2 gap-2"><Button className="h-11" onClick={() => os.open("preview")}>View resume</Button><Button variant="secondary" asChild className="h-11"><a href={`mailto:${profile.email}`}>Email me</a></Button><Button variant="secondary" asChild className="h-11"><a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a></Button><Button variant="secondary" className="h-11" onClick={async () => { const ok = await copyEmail(); setCopied(ok); if (!ok) setError(profile.email); }}>{copied ? "Email copied" : "Copy email"}</Button></div>
     {error && <p role="status" className="mt-2 text-sm">{error}</p>}<QuickSummary/>
