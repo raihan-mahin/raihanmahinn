@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Portrait } from "../Portrait";
+import { legendLogo } from "@/data/personalAssets";
 import { useRef, useState, type TouchEvent } from "react";
 import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight, Instagram, MapPinned } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -220,7 +221,7 @@ function PortfolioWorkspace({ app, onBack, onProjects }: { app: PortfolioApp; on
       {isWork ? <div className="space-y-3">
         {experience.map(item => <article key={item.id} data-open={expanded === item.id} className="mahin-card overflow-hidden rounded-2xl border border-border bg-card">
           <button type="button" aria-expanded={expanded === item.id} onClick={() => toggle(item.id)} className="flex w-full items-center gap-3 p-4 text-left">
-            <span className={cn("grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl font-bold", item.id === "bizlearner" || item.org === "X Integrated Marketing Agency" ? "bg-white" : "border border-border bg-muted text-muted-foreground")}>{item.id === "bizlearner" ? <img src="/media/logos/unilever.jpg" alt="" className="size-full object-contain p-1" /> : item.org === "X Integrated Marketing Agency" ? <img src="https://images.contactout.com/companies/8ad515ca2c0de861a9d8fef2ef6be4db" alt="" referrerPolicy="no-referrer" className="size-full object-contain" /> : item.org === "XYZ Agency" ? null : item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
+            <span className={cn("grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl font-bold", item.id === "bizlearner" || item.org === "X Integrated Marketing Agency" || item.id === "legend" ? "bg-white" : "border border-border bg-muted text-muted-foreground")}>{item.id === "bizlearner" ? <img src="/media/logos/unilever.jpg" alt="" className="size-full object-contain p-1" /> : item.org === "X Integrated Marketing Agency" ? <img src="https://images.contactout.com/companies/8ad515ca2c0de861a9d8fef2ef6be4db" alt="" referrerPolicy="no-referrer" className="size-full object-contain" /> : item.id === "legend" ? <img src={legendLogo} alt="Legend International School logo" className="size-full object-contain" style={{transform:"scale(3.05)",transformOrigin:"17.5% 50%",position:"relative",left:"32.5%"}}/> : item.org === "XYZ Agency" ? null : item.org.split(" ").slice(0,2).map(s => s[0]).join("")}</span>
             <span className="min-w-0 flex-1"><strong className="block text-[16px] leading-tight">{item.id === "bizlearner" ? "Unilever Bangladesh" : item.org}</strong><span className="mt-1 block text-sm text-muted-foreground">{item.id === "bizlearner" ? "BizLearner – Marketing" : item.role}</span><span className="mt-1 block text-xs text-muted-foreground">{item.period === item.type ? item.period : `${item.period} · ${item.type}`}</span></span>
             <ChevronRight size={18} className={cn("shrink-0 text-muted-foreground motion-safe:transition-transform", expanded === item.id && "rotate-90")} />
           </button>
