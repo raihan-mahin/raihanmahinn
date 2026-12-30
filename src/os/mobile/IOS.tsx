@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Portrait } from "../Portrait";
 import { useRef, useState, type TouchEvent } from "react";
-import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight, Github, Facebook, Instagram } from "lucide-react";
+import { Search, Wifi, BatteryFull, Signal, ChevronUp, Lock, BriefcaseBusiness, BookOpen, ChevronRight, ArrowRight, Github, Facebook, Instagram, PhoneCall } from "lucide-react";
 import { cn } from "@/lib/utils";
 import wallpaper from "@/assets/wallpaper-indigo.jpg";
 import { profile, highlights, experience } from "@/data/portfolio";
@@ -17,7 +17,7 @@ import { Messages } from "../apps/Messages";
 import { Music } from "../apps/Music";
 
 const PAGE1 = MOBILE_APPS;
-const DOCK: AppId[] = ["notes", "messages", "photos", "music"];
+const DOCK: AppId[] = ["notes", "messages", "photos"];
 const label = (id: AppId) => APPS[id].mobileName ?? APPS[id].name;
 const time = (d: Date | null) => (d ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "") : "");
 
@@ -82,12 +82,12 @@ function IOSLock() {
 
 type PortfolioApp = "work" | "playbook";
 
-function Grid({ ids, linkedIn = false, behance = false, social = false, onPortfolio }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; social?: boolean; onPortfolio?: (app: PortfolioApp) => void }) {
+function Grid({ ids, linkedIn = false, behance = false, social = false, replaceMusic = false, onPortfolio }: { ids: AppId[]; linkedIn?: boolean; behance?: boolean; social?: boolean; replaceMusic?: boolean; onPortfolio?: (app: PortfolioApp) => void }) {
   const os = useOS();
   const tileClass = "flex h-auto min-h-[76px] min-w-0 flex-col items-center justify-start gap-1 rounded-none p-0 animate-ios-zoom active:scale-90 hover:bg-transparent [&_svg]:size-[56px]";
   const tileLabel = "text-shadow-soft max-w-full truncate text-[12px] font-medium text-chrome-foreground";
   return <div className="mahin-grid grid w-full shrink-0 snap-center grid-cols-4 content-start gap-x-3 gap-y-2 px-5">
-    {ids.map(id => <Button variant="ghost" key={id} onClick={() => os.open(id)} className={tileClass}><AppIcon id={id} className="size-[56px] shrink-0" /><span className={tileLabel}>{label(id)}</span></Button>)}
+    {ids.map(id => id === "music" && replaceMusic ? <Button key={id} variant="ghost" asChild className={tileClass}><a aria-label="WhatsApp" href="https://wa.me/8801937676140" target="_blank" rel="noreferrer"><span className="grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-[#1fae61] text-white shadow-md"><PhoneCall className="!size-8" strokeWidth={1.9}/></span><span className={tileLabel}>WhatsApp</span></a></Button> : <Button variant="ghost" key={id} onClick={() => os.open(id)} className={tileClass}><AppIcon id={id} className="size-[56px] shrink-0" /><span className={tileLabel}>{label(id)}</span></Button>)}
     {onPortfolio && ([["playbook", "Playbook", BookOpen, "from-amber-500 to-orange-700"]] as const).map(([id, name, Icon, color]) => <Button key={id} variant="ghost" onClick={() => onPortfolio(id)} className={tileClass}><span className={cn("grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-gradient-to-br text-white shadow-md", color)}><Icon className="!size-7" strokeWidth={1.8} /></span><span className={tileLabel}>{name}</span></Button>)}
     {linkedIn && <Button variant="ghost" asChild className={tileClass}><a aria-label="LinkedIn" href={profile.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true" className="flex size-[56px] shrink-0 items-center justify-center"><span className="linkedin-icon translate-x-[4px]">in</span></span><span className={tileLabel}>LinkedIn</span></a></Button>}
     {behance && <Button variant="ghost" asChild className={tileClass}><a aria-label="Behance" href="https://www.behance.net/raihanmahin" target="_blank" rel="noreferrer"><span className="grid size-[56px] shrink-0 place-items-center rounded-[15px] bg-blue-600 text-[23px] font-bold tracking-tight text-white shadow-md">Bē</span><span className={tileLabel}>Behance</span></a></Button>}
@@ -97,7 +97,10 @@ function Grid({ ids, linkedIn = false, behance = false, social = false, onPortfo
 
 
 const portfolioMotion = `
-@media(min-height:760px){.mahin-home-page{gap:clamp(12px,2dvh,20px);padding-block:10px 16px}.mahin-home-page > section:first-child{padding-block:14px}.mahin-home-page > section:first-child h2{font-size:24px}.mahin-home-page > section:first-child .grid > *{height:36px}.mahin-home-page > section:nth-child(2){min-height:clamp(190px,28dvh,248px)}.mahin-home-page > .mahin-grid{margin-block:auto;row-gap:18px}} 
+.mahin-mobile-dock{background:linear-gradient(150deg,rgba(236,244,255,.35),rgba(170,196,243,.18) 55%,rgba(120,157,226,.22));backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 8px 24px rgba(3,14,58,.28)}
+.mahin-dock-item{transition:transform .32s cubic-bezier(.22,1.35,.4,1);transform-origin:center bottom;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2))}.mahin-dock-item:active{transform:translateY(-5px) scale(1.12)}
+@media(prefers-reduced-motion:reduce){.mahin-dock-item{transition:none}}
+@media(min-height:760px){.mahin-home-page{gap:clamp(10px,1.4dvh,14px);padding-block:8px 2px}.mahin-home-page > section:first-child{padding-block:10px}.mahin-home-page > section:first-child h2{font-size:24px}.mahin-home-page > section:first-child .grid > *{height:34px}.mahin-home-page > section:nth-child(2){min-height:clamp(168px,22dvh,205px)}.mahin-home-page > .mahin-grid{flex:1;align-content:center;padding-top:12px;row-gap:21px}} 
 @keyframes mahin-app-in { from {opacity:0; transform:translateY(22px) scale(.97)} to {opacity:1; transform:none} }
 @keyframes mahin-app-out { from {opacity:1;transform:translateY(0) scale(1)} to {opacity:0;transform:translateY(15px) scale(.97)} }
 @keyframes mahin-rise { from {opacity:0; transform:translateY(16px)} to {opacity:1;transform:none} }
@@ -150,7 +153,8 @@ function IOSHome() {
               <div className="mt-2 grid grid-cols-3 gap-1.5"><Button className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" onClick={() => os.open("recruiter")}>Quick View</Button><Button variant="secondary" className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" onClick={() => os.open("preview")}>Resume</Button><Button variant="secondary" className="h-8 px-0 text-xs motion-safe:transition-transform active:scale-95" asChild><a href={"mailto:" + profile.email}>Email</a></Button></div>
             </section>
             <section className="mx-4 grid shrink-0 grid-cols-2 items-stretch gap-2.5" aria-label="Career and project widgets">
-              <button type="button" aria-label="Work — view career experience" onClick={() => setPortfolioApp("work")} className="home-profile flex min-w-0 flex-col rounded-[20px] p-2.5 text-left text-chrome-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
+              <div className="flex min-w-0 flex-col gap-1">
+              <button type="button" aria-label="Work — view career experience" onClick={() => setPortfolioApp("work")} className="home-profile flex min-w-0 flex-1 flex-col rounded-[20px] p-2.5 text-left text-chrome-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
                 <span className="flex items-center justify-between gap-1 text-[15px] font-bold"><span className="flex items-center gap-1.5"><BriefcaseBusiness size={15} />Work</span><ChevronRight size={15} className="shrink-0 opacity-60" /></span>
                 <span className="mt-2 flex flex-1 flex-col justify-center gap-1.5">
                   {[
@@ -162,24 +166,25 @@ function IOSHome() {
                     <span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold leading-tight">{item.title}</span><span className="mt-0.5 block text-[10px] leading-tight opacity-70">{experience.find(entry => entry.org === item.org)?.period}</span></span>
                   </span>)}
                 </span>
-                <span className="mt-1.5 text-[10px] font-medium opacity-75">View experience →</span>
               </button>
-              <button type="button" aria-label="Projects — explore portfolio collections" onClick={() => os.open("photos")} className="flex min-w-0 flex-col rounded-[20px] bg-sticky p-2.5 text-left text-sticky-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
-                <span className="flex items-center justify-between gap-1 text-[15px] font-bold">Projects <ChevronRight size={15} className="shrink-0 opacity-60" /></span>
+              </div>
+              <div className="flex min-w-0 flex-col gap-1">
+              <button type="button" aria-label="Projects — explore portfolio collections" onClick={() => os.open("photos")} className="flex min-w-0 flex-1 flex-col rounded-[20px] bg-sticky p-2.5 text-left text-sticky-foreground motion-safe:transition-all active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white">
+                <span className="flex items-center justify-between gap-1 text-[15px] font-bold">Start here <ChevronRight size={15} className="shrink-0 opacity-60" /></span>
                 <span className="mt-1.5 flex flex-1 flex-col justify-center gap-1.5">{highlights.map(h => <span key={h.value} className="flex items-baseline gap-1.5 text-[12px] leading-tight"><strong className="shrink-0 text-[23px] font-bold tracking-tight">{h.value}</strong><span>{h.value === "7" ? "national podiums" : h.label}</span></span>)}</span>
-                <span className="mt-1.5 text-[10px] font-bold">Explore projects →</span>
               </button>
+              </div>
             </section>
-            <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar"), "awards"]} onPortfolio={setPortfolioApp} />
+            <Grid ids={[...PAGE1.filter(id => id !== "settings" && id !== "calendar"), "awards"]} onPortfolio={setPortfolioApp} replaceMusic linkedIn social />
           </div>
-          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar")} linkedIn behance social /></div>
+          <div className="w-full shrink-0 snap-start pt-1 pb-2"><Grid ids={PAGE1.filter(id => id === "settings" || id === "calendar" || id === "music")} behance /></div>
         </div>
         <div className="flex shrink-0 justify-center gap-1" aria-label="Home page navigation">
           {[0, 1].map(index => <button key={index} type="button" aria-label={`Home page ${index + 1}`} aria-current={page === index ? "page" : undefined} onClick={() => goToPage(index)} className="flex size-5 items-center justify-center"><span className={cn("size-1.5 rounded-full bg-white", page === index ? "opacity-100" : "opacity-40")} /></button>)}
         </div>
         <button onClick={() => os.setOverlay("spotlight")} className="glass mx-auto mb-2 flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-foreground"><Search size={13} />Search</button>
-        <div className="glass mx-3 flex shrink-0 justify-around rounded-[2rem] px-3 py-2 [@media(max-height:700px)]:py-1.5">
-          {DOCK.map((id) => <button key={id} aria-label={`Open ${label(id)}`} onClick={() => os.open(id)} className="active:scale-90"><AppIcon id={id} className="size-[56px] [@media(max-height:700px)]:size-[50px]" size={28} /></button>)}
+        <div className="mahin-mobile-dock mx-auto flex w-[280px] max-w-[90%] shrink-0 justify-around rounded-[28px] px-3 py-2 [@media(max-height:700px)]:py-1.5">
+          {DOCK.map((id) => <button key={id} aria-label={`Open ${label(id)}`} onClick={() => os.open(id)} className="mahin-dock-item"><AppIcon id={id} className="size-[56px] [@media(max-height:700px)]:size-[50px]" size={28} /></button>)}
         </div>
         <HomeIndicator light />
       </div>
